@@ -138,8 +138,11 @@
   @media(max-width:480px){.brand-left img{height:44px}}
 
   /* ── Synoptic diagram ── */
-  .synoptic{display:flex;align-items:center;gap:0;padding:14px 16px 10px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
-  .syn-side{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+  .synoptic{display:flex;align-items:center;justify-content:center;gap:6px;padding:14px 16px 10px;background:var(--white);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  /* Outer label columns are non-flex so the schema sits centered as a group;
+     they take only the room they need rather than absorbing all free space
+     (which previously pushed the assembly hard against the right edge). */
+  .syn-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
   .syn-side.left{align-items:flex-end;padding-right:8px}
   .syn-side.right{align-items:flex-start;padding-left:8px}
   .syn-p{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
@@ -150,7 +153,23 @@
   @keyframes syn-flow{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
   .syn-img-wrap{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0 4px}
   .syn-img{height:100px;width:auto;object-fit:contain;display:block}
-  @media(max-width:560px){.synoptic{flex-wrap:wrap;gap:6px;justify-content:center}.syn-side{align-items:center!important;padding:0!important}.syn-img{height:60px}.syn-arrow svg{width:30px}}
+  .syn-rack-wrap{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:0 4px;gap:2px}
+  /* Inline output labels (between booster and rack) — flex:0 0 auto so they don't stretch */
+  .syn-side.inline-mid{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 6px;min-width:0}
+  .syn-rack{display:block}
+  .syn-rack-lbl{font-size:10.5px;font-weight:700;color:#1a5028;white-space:nowrap;letter-spacing:.01em}
+  @media(max-width:560px){.synoptic{flex-wrap:wrap;gap:6px;justify-content:center}.syn-side{align-items:center!important;padding:0!important}.syn-img{height:60px}.syn-arrow svg{width:30px}.syn-rack{width:54px;height:68px}}
+  /* ── Cylinder rack (BON2) section ── */
+  .cyl-section{margin-top:14px;padding:14px 16px;background:#F4F8F5;border:1px solid #C9DFCB;border-radius:var(--radius)}
+  .cyl-grid{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:12px;align-items:end}
+  .cyl-input-block{display:flex;flex-direction:column;gap:4px}
+  .cyl-label{font-size:12px;font-weight:600;color:#2d5a3d;letter-spacing:.02em}
+  .cyl-label small{font-weight:400;color:var(--muted)}
+  .cyl-input{height:38px;padding:0 10px;border:1.5px solid #B5D2BB;border-radius:6px;font-size:15px;font-weight:600;color:var(--ink);background:#fff;width:100%;box-sizing:border-box}
+  .cyl-input:focus{outline:none;border-color:#2D7A46;box-shadow:0 0 0 3px rgba(45,122,70,.15)}
+  .cyl-result{background:#fff !important;border:1px solid #C9DFCB !important}
+  .cyl-note{font-size:11.5px;color:#5a7a63;margin-top:8px;font-style:italic}
+  @media(max-width:560px){.cyl-grid{grid-template-columns:1fr 1fr;gap:10px}.cyl-result{grid-column:1 / -1}}
   .syn-reducer{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto}
   .syn-reducer-lbl{font-size:9px;font-weight:700;color:var(--beige-dark);white-space:nowrap;text-align:center}
   .syn-buf-strip{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:7px 14px;background:#EFF4FB;border-radius:0 0 8px 8px;border-top:1px solid #ccdcf0;font-size:11.5px;margin-top:-2px}
@@ -319,6 +338,7 @@ const T = {
     reducerUpstream:"Riduttore a monte a",
     reducerDownstream:"Riduttore a valle a",
     withBuffer:"Con buffer",withoutBuffer:"Senza buffer",bufRequired:"⚠ Buffer obbligatorio",bufOptional:"Serbatoio buffer: opzionale",bufScenarioWith:"Scenario con buffer — portate operative",bufScenarioWithout:"Scenario senza buffer",bufStartParams:"Parametri all'avvio del booster",bufStopParams:"Parametri all'arresto del booster",bufSetStart:"Set point avvio",bufSetStop:"Set point arresto",bufAvgCycle:"Portata media (ciclo completo)",bufAvgAsp:"Portata aspirata media",bufAvgResa:"Portata resa media",bufSizing:"Dimensionamento serbatoio buffer",bufEqAsp:"Portata aspirata a pareggio",bufEqResa:"Portata resa a pareggio",bufRecommendedNote:"💡 Buffer consigliato",
+    cylTitle:"Riempimento pacco bombole",cylN:"Numero di bombole",cylV:"Volume per bombola",cylInitial:"Pressione iniziale",cylFillTime:"Tempo riempimento (da vuoto)",cylNote:"Si assume bombole vuote (0 barg). Ricarica fino alla pressione di mandata.",cylRack:"Pacco bombole",cylRestart:"Pressione di ripartenza",cylRefillTime:"Tempo refill (da P. ripartenza)",cylRestartHint:"Pressione minima a cui il booster si riattiva per riempire il pacco. Default 250 barg.",cylConsumed:"Portata consumata",cylConsumedHint:"Portata FAD consumata dal cliente in continuo dal pacco bombole. Se ≥ portata booster, il refill non è possibile.",msTitle:"Sistema Master/Slave",msNote:"Le macchine saranno collegate tra loro tramite sistema Master/Slave.",msExpl:"Il sistema Master/Slave consiste in una macchina che fa da Master e tutte le altre da Slave: la Master decide chi deve partire e quando, ottimizzando le ore di utilizzo e gli avvii/h. Quando è necessaria una partenza parte la prima macchina; se entro 10 secondi non vi è un aumento della pressione di mandata, parte la seconda macchina, e così via finché tutte le macchine sono accese oppure la pressione di mandata inizia a crescere. Al raggiungimento della pressione massima tutte le macchine si fermano contemporaneamente e vanno in standby per il prossimo avvio, che avviene quando la pressione di mandata scende sotto il setpoint e (se presente il buffer) la pressione di aspirazione rientra nel range del buffer.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   en:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"METRIC",imperial:"IMPERIAL",
@@ -355,6 +375,7 @@ const T = {
     reducerUpstream:"Upstream reducer at",
     reducerDownstream:"Downstream reducer at",
     withBuffer:"With buffer",withoutBuffer:"Without buffer",bufRequired:"⚠ Buffer required",bufOptional:"Buffer tank: optional",bufScenarioWith:"Buffer scenario — operating flows",bufScenarioWithout:"No-buffer scenario",bufStartParams:"Booster start parameters",bufStopParams:"Booster stop parameters",bufSetStart:"Start setpoint",bufSetStop:"Stop setpoint",bufAvgCycle:"Average flow (full cycle)",bufAvgAsp:"Average aspirated flow",bufAvgResa:"Average delivered flow",bufSizing:"Buffer tank sizing",bufEqAsp:"Aspirated flow at balance",bufEqResa:"Delivered flow at balance",bufRecommendedNote:"💡 Buffer recommended",
+    cylTitle:"Cylinder rack filling",cylN:"Number of cylinders",cylV:"Volume per cylinder",cylInitial:"Initial pressure",cylFillTime:"Fill time (from empty)",cylNote:"Assumes empty cylinders (0 barg). Refill to discharge pressure.",cylRack:"Cylinder rack",cylRestart:"Restart pressure",cylRefillTime:"Refill time (from restart P)",cylRestartHint:"Minimum pressure at which the booster re-activates to refill the rack. Default 250 barg.",cylConsumed:"Consumed flow",cylConsumedHint:"FAD continuously consumed by the customer from the cylinder rack. If ≥ booster delivery, refill is not possible.",msTitle:"Master/Slave system",msNote:"The machines will be interconnected via a Master/Slave system.",msExpl:"The Master/Slave system has one machine acting as Master and the others as Slaves: the Master decides which unit must start and when, optimising operating hours and starts/h. When a start is needed the first machine starts; if discharge pressure does not rise within 10 s, the second machine starts, and so on until either all machines are running or the discharge pressure begins to rise. When the maximum pressure is reached all machines stop simultaneously and go to standby for the next start, which occurs when the discharge pressure falls below the setpoint and (when a buffer is present) the intake pressure is within the buffer range.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   de:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"METRISCH",imperial:"IMPERIAL",
@@ -391,6 +412,7 @@ const T = {
     reducerUpstream:"Vordruckminderer bei",
     reducerDownstream:"Nachdruckminderer bei",
     withBuffer:"Mit Puffer",withoutBuffer:"Ohne Puffer",bufRequired:"⚠ Pufferbehälter erforderlich",bufOptional:"Pufferbehälter: optional",bufScenarioWith:"Pufferbetrieb — Betriebsdurchflüsse",bufScenarioWithout:"Betrieb ohne Puffer",bufStartParams:"Verdichterparameter beim Start",bufStopParams:"Verdichterparameter beim Stop",bufSetStart:"Einschaltdruck",bufSetStop:"Ausschaltdruck",bufAvgCycle:"Mittlerer Durchfluss (Vollzyklus)",bufAvgAsp:"Mittlerer Ansaugdurchfluss",bufAvgResa:"Mittlerer Abgabedurchfluss",bufSizing:"Pufferbehälter-Dimensionierung",bufEqAsp:"Ansaugdurchfluss am Ausgleichspunkt",bufEqResa:"Abgabedurchfluss am Ausgleichspunkt",bufRecommendedNote:"💡 Pufferbehälter empfohlen",
+    cylTitle:"Flaschenpaket-Befüllung",cylN:"Anzahl Flaschen",cylV:"Volumen pro Flasche",cylInitial:"Anfangsdruck",cylFillTime:"Befüllzeit (ab leer)",cylNote:"Es werden leere Flaschen (0 barg) angenommen. Befüllung bis zum Enddruck.",cylRack:"Flaschenpaket",cylRestart:"Wiederanlauf-Druck",cylRefillTime:"Nachfüllzeit (ab Anlaufdruck)",cylRestartHint:"Minimaldruck, bei dem der Booster zur Nachfüllung anspringt. Standard 250 barg.",cylConsumed:"Verbrauchsmenge",cylConsumedHint:"FAD, die vom Kunden kontinuierlich aus dem Flaschenpaket entnommen wird. Bei ≥ Boosterleistung ist keine Nachfüllung möglich.",msTitle:"Master/Slave-System",msNote:"Die Maschinen werden über ein Master/Slave-System verbunden.",msExpl:"Beim Master/Slave-System fungiert eine Maschine als Master und die übrigen als Slaves: der Master entscheidet, welche Einheit wann startet, und optimiert Betriebsstunden und Starts/h. Bei Startanforderung startet die erste Maschine; steigt der Enddruck nicht innerhalb von 10 s, startet die zweite, usw., bis entweder alle Maschinen laufen oder der Enddruck zu steigen beginnt. Bei Erreichen des Höchstdrucks stoppen alle Maschinen gleichzeitig und gehen in Standby für den nächsten Start, der erfolgt, sobald der Enddruck unter den Sollwert fällt und (falls Buffer vorhanden) der Saugdruck im Buffer-Bereich liegt.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   fr:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"MÉTRIQUE",imperial:"IMPÉRIAL",
@@ -427,6 +449,7 @@ const T = {
     reducerUpstream:"Détendeur amont à",
     reducerDownstream:"Détendeur aval à",
     withBuffer:"Avec tampon",withoutBuffer:"Sans tampon",bufRequired:"⚠ Ballon tampon obligatoire",bufOptional:"Ballon tampon: optionnel",bufScenarioWith:"Scénario avec tampon — débits opérationnels",bufScenarioWithout:"Scénario sans tampon",bufStartParams:"Paramètres de démarrage",bufStopParams:"Paramètres d'arrêt",bufSetStart:"Consigne démarrage",bufSetStop:"Consigne arrêt",bufAvgCycle:"Débit moyen (cycle complet)",bufAvgAsp:"Débit aspiré moyen",bufAvgResa:"Débit refoulé moyen",bufSizing:"Dimensionnement du ballon tampon",bufEqAsp:"Débit aspiré à l'équilibre",bufEqResa:"Débit refoulé à l'équilibre",bufRecommendedNote:"💡 Tampon recommandé",
+    cylTitle:"Remplissage du cadre bouteilles",cylN:"Nombre de bouteilles",cylV:"Volume par bouteille",cylInitial:"Pression initiale",cylFillTime:"Temps de remplissage (à vide)",cylNote:"Bouteilles supposées vides (0 barg). Remplissage jusqu'à la pression de refoulement.",cylRack:"Cadre bouteilles",cylRestart:"Pression de redémarrage",cylRefillTime:"Temps de recharge (depuis P. redém.)",cylRestartHint:"Pression minimale à laquelle le booster redémarre pour remplir le cadre. Défaut 250 barg.",cylConsumed:"Débit consommé",cylConsumedHint:"FAD consommé en continu par le client depuis le cadre bouteilles. Si ≥ débit du booster, le refill n'est pas possible.",msTitle:"Système Master/Slave",msNote:"Les machines seront reliées entre elles par un système Master/Slave.",msExpl:"Le système Master/Slave comporte une machine en Master et les autres en Slave : le Master décide quelle unité doit démarrer et quand, en optimisant les heures de service et les démarrages/h. Lors d'une demande de démarrage la première machine démarre ; si la pression de refoulement n'augmente pas en 10 s, la deuxième démarre, et ainsi de suite jusqu'à ce que toutes soient en service ou que la pression commence à monter. À la pression maximale toutes les machines s'arrêtent simultanément et passent en attente du prochain démarrage, qui survient lorsque la pression de refoulement descend sous le seuil et (si un buffer est présent) la pression d'aspiration est dans la plage du buffer.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   es:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"MÉTRICO",imperial:"IMPERIAL",
@@ -463,6 +486,7 @@ const T = {
     reducerUpstream:"Reductor aguas arriba a",
     reducerDownstream:"Reductor aguas abajo a",
     withBuffer:"Con depósito",withoutBuffer:"Sin depósito",bufRequired:"⚠ Depósito de acumulación obligatorio",bufOptional:"Depósito de acumulación: opcional",bufScenarioWith:"Escenario con depósito — caudales operativos",bufScenarioWithout:"Escenario sin depósito",bufStartParams:"Parámetros de arranque",bufStopParams:"Parámetros de parada",bufSetStart:"Consigna arranque",bufSetStop:"Consigna parada",bufAvgCycle:"Caudal medio (ciclo completo)",bufAvgAsp:"Caudal aspirado medio",bufAvgResa:"Caudal entregado medio",bufSizing:"Dimensionamiento del depósito",bufEqAsp:"Caudal aspirado en equilibrio",bufEqResa:"Caudal entregado en equilibrio",bufRecommendedNote:"💡 Depósito recomendado",
+    cylTitle:"Llenado del paquete de botellas",cylN:"Número de botellas",cylV:"Volumen por botella",cylInitial:"Presión inicial",cylFillTime:"Tiempo de llenado (desde vacío)",cylNote:"Se asumen botellas vacías (0 barg). Recarga hasta la presión de descarga.",cylRack:"Paquete de botellas",cylRestart:"Presión de rearranque",cylRefillTime:"Tiempo de recarga (desde P. rearr.)",cylRestartHint:"Presión mínima a la que el booster se reactiva para rellenar el paquete. Por defecto 250 barg.",cylConsumed:"Caudal consumido",cylConsumedHint:"FAD consumido en continuo por el cliente desde el paquete de botellas. Si ≥ caudal del booster, el rellenado no es posible.",msTitle:"Sistema Master/Slave",msNote:"Las máquinas se conectarán entre sí mediante un sistema Master/Slave.",msExpl:"El sistema Master/Slave tiene una máquina actuando como Master y las demás como Slaves: el Master decide qué unidad debe arrancar y cuándo, optimizando las horas de operación y los arranques/h. Cuando se requiere un arranque parte la primera máquina; si en 10 s la presión de descarga no sube, parte la segunda, y así sucesivamente hasta que todas estén funcionando o la presión empiece a subir. Al alcanzar la presión máxima todas las máquinas se paran al mismo tiempo y quedan en stand-by para el próximo arranque, que ocurre cuando la presión de descarga cae por debajo del setpoint y (si hay buffer) la presión de aspiración está dentro del rango del buffer.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   pt:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"MÉTRICO",imperial:"IMPERIAL",
@@ -499,6 +523,7 @@ const T = {
     reducerUpstream:"Redutor a montante a",
     reducerDownstream:"Redutor a jusante a",
     withBuffer:"Com reservatório",withoutBuffer:"Sem reservatório",bufRequired:"⚠ Reservatório obrigatório",bufOptional:"Reservatório: opcional",bufScenarioWith:"Cenário com reservatório — vazões operacionais",bufScenarioWithout:"Cenário sem reservatório",bufStartParams:"Parâmetros de partida",bufStopParams:"Parâmetros de parada",bufSetStart:"Setpoint partida",bufSetStop:"Setpoint parada",bufAvgCycle:"Vazão média (ciclo completo)",bufAvgAsp:"Vazão aspirada média",bufAvgResa:"Vazão entregue média",bufSizing:"Dimensionamento do reservatório",bufEqAsp:"Vazão aspirada no equilíbrio",bufEqResa:"Vazão entregue no equilíbrio",bufRecommendedNote:"💡 Reservatório recomendado",
+    cylTitle:"Enchimento do pacote de cilindros",cylN:"Número de cilindros",cylV:"Volume por cilindro",cylInitial:"Pressão inicial",cylFillTime:"Tempo de enchimento (desde vazio)",cylNote:"Assume cilindros vazios (0 barg). Recarga até à pressão de descarga.",cylRack:"Pacote de cilindros",cylRestart:"Pressão de reativação",cylRefillTime:"Tempo de recarga (desde P. reat.)",cylRestartHint:"Pressão mínima à qual o booster se reativa para reabastecer o pacote. Padrão 250 barg.",cylConsumed:"Caudal consumido",cylConsumedHint:"FAD consumido continuamente pelo cliente a partir do pacote de cilindros. Se ≥ caudal do booster, a recarga não é possível.",msTitle:"Sistema Master/Slave",msNote:"As máquinas serão interligadas através de um sistema Master/Slave.",msExpl:"O sistema Master/Slave tem uma máquina como Master e as restantes como Slaves: o Master decide qual unidade deve arrancar e quando, otimizando horas de serviço e arranques/h. Quando é necessário um arranque parte a primeira máquina; se a pressão de descarga não subir em 10 s, parte a segunda, e assim sucessivamente até todas estarem em serviço ou a pressão começar a subir. Ao atingir a pressão máxima todas as máquinas param simultaneamente e ficam em standby para o próximo arranque, que ocorre quando a pressão de descarga desce abaixo do setpoint e (se houver buffer) a pressão de aspiração está dentro da gama do buffer.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   ru:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"МЕТРИЧЕСКАЯ",imperial:"ИМПЕРСКАЯ",
@@ -535,6 +560,7 @@ const T = {
     reducerUpstream:"Редуктор на входе на",
     reducerDownstream:"Редуктор на выходе на",
     withBuffer:"С ресивером",withoutBuffer:"Без ресивера",bufRequired:"⚠ Ресивер обязателен",bufOptional:"Ресивер: опционально",bufScenarioWith:"Режим с ресивером — рабочие потоки",bufScenarioWithout:"Режим без ресивера",bufStartParams:"Параметры при запуске",bufStopParams:"Параметры при останове",bufSetStart:"Уставка пуска",bufSetStop:"Уставка останова",bufAvgCycle:"Средний расход (полный цикл)",bufAvgAsp:"Средний расход на всасывании",bufAvgResa:"Средний расход на нагнетании",bufSizing:"Расчёт ресивера",bufEqAsp:"Расход на всасывании при балансе",bufEqResa:"Расход на нагнетании при балансе",bufRecommendedNote:"💡 Ресивер рекомендуется",
+    cylTitle:"Заполнение пакета баллонов",cylN:"Количество баллонов",cylV:"Объём баллона",cylInitial:"Начальное давление",cylFillTime:"Время заполнения (с нуля)",cylNote:"Предполагаются пустые баллоны (0 барг). Заполнение до давления нагнетания.",cylRack:"Пакет баллонов",cylRestart:"Давление повторного запуска",cylRefillTime:"Время дозаправки (от давл. перезапуска)",cylRestartHint:"Минимальное давление, при котором бустер снова включается для дозаправки. По умолчанию 250 барг.",cylConsumed:"Потребляемый расход",cylConsumedHint:"FAD, непрерывно потребляемый клиентом из пакета баллонов. Если ≥ расхода бустера, дозаправка невозможна.",msTitle:"Система Master/Slave",msNote:"Машины будут связаны между собой системой Master/Slave.",msExpl:"В системе Master/Slave одна машина является Master, остальные — Slave: Master решает, какая машина должна запуститься и когда, оптимизируя часы работы и количество пусков/ч. При необходимости запуска первой запускается одна машина; если в течение 10 с давление нагнетания не растёт, запускается вторая, и так далее, пока не запустятся все или давление не начнёт расти. По достижении максимального давления все машины останавливаются одновременно и переходят в режим ожидания следующего пуска, который происходит, когда давление нагнетания падает ниже уставки и (при наличии буфера) давление всасывания находится в диапазоне буфера.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   zh:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"公制",imperial:"英制",
@@ -571,6 +597,7 @@ const T = {
     reducerUpstream:"上游减压阀设定",
     reducerDownstream:"下游减压阀设定",
     withBuffer:"带缓冲罐",withoutBuffer:"无缓冲罐",bufRequired:"⚠ 必须安装缓冲罐",bufOptional:"缓冲罐：可选",bufScenarioWith:"带缓冲罐方案 — 运行流量",bufScenarioWithout:"无缓冲罐方案",bufStartParams:"增压机启动参数",bufStopParams:"增压机停止参数",bufSetStart:"启动设定压力",bufSetStop:"停止设定压力",bufAvgCycle:"平均流量（完整周期）",bufAvgAsp:"平均吸入流量",bufAvgResa:"平均输出流量",bufSizing:"缓冲罐尺寸设计",bufEqAsp:"平衡点吸入流量",bufEqResa:"平衡点输出流量",bufRecommendedNote:"💡 建议安装缓冲罐",
+    cylTitle:"气瓶组充装",cylN:"气瓶数量",cylV:"单瓶容积",cylInitial:"初始压力",cylFillTime:"充装时间（从空瓶）",cylNote:"假设气瓶为空 (0 barg)。充装至排气压力。",cylRack:"气瓶组",cylRestart:"重启压力",cylRefillTime:"补充时间（自重启压力起）",cylRestartHint:"增压机重新启动以补充气瓶组的最低压力。默认 250 barg。",cylConsumed:"消耗流量",cylConsumedHint:"客户从气瓶组持续消耗的 FAD 流量。如果 ≥ 增压机供气量，则无法补充。",msTitle:"主/从系统",msNote:"机器将通过主/从（Master/Slave）系统互联。",msExpl:"主/从系统由一台机器作为主机（Master），其余作为从机（Slave）：主机决定哪台机器何时启动，优化运行时间和启停次数/小时。当需要启动时，第一台机器先启动；若 10 秒内排气压力未上升，则第二台启动，依此类推，直到所有机器都运行或排气压力开始上升。达到最大压力时所有机器同时停止并待机以等待下次启动；下次启动发生在排气压力低于设定值且（若有缓冲罐）吸气压力处于缓冲范围内时。",
     copyright:"© 2026 Nardi Compressori S.r.l."},
   ar:{title:"Industry Calculator",subtitle:"NARDI COMPRESSORI S.R.L.",
     metric:"متري",imperial:"إمبراطوري",
@@ -607,6 +634,7 @@ const T = {
     reducerUpstream:"منظم علوي عند",
     reducerDownstream:"منظم مصب عند",
     withBuffer:"مع وعاء احتياطي",withoutBuffer:"بدون وعاء احتياطي",bufRequired:"⚠ وعاء احتياطي إلزامي",bufOptional:"وعاء احتياطي: اختياري",bufScenarioWith:"سيناريو مع وعاء احتياطي — تدفقات التشغيل",bufScenarioWithout:"سيناريو بدون وعاء احتياطي",bufStartParams:"معاملات التشغيل",bufStopParams:"معاملات الإيقاف",bufSetStart:"ضغط بدء التشغيل",bufSetStop:"ضغط الإيقاف",bufAvgCycle:"التدفق المتوسط (دورة كاملة)",bufAvgAsp:"متوسط تدفق السحب",bufAvgResa:"متوسط تدفق الضخ",bufSizing:"تصميم الوعاء الاحتياطي",bufEqAsp:"تدفق السحب عند التوازن",bufEqResa:"تدفق الضخ عند التوازن",bufRecommendedNote:"💡 ينصح بوعاء احتياطي",
+    cylTitle:"ملء حزمة الأسطوانات",cylN:"عدد الأسطوانات",cylV:"حجم كل أسطوانة",cylInitial:"الضغط الأولي",cylFillTime:"زمن الملء (من فارغة)",cylNote:"تُفترض أسطوانات فارغة (0 barg). الملء حتى ضغط الضخ.",cylRack:"حزمة الأسطوانات",cylRestart:"ضغط إعادة التشغيل",cylRefillTime:"زمن إعادة التعبئة (من ضغط الإعادة)",cylRestartHint:"الحد الأدنى للضغط الذي يعود عنده المعزز للعمل لإعادة تعبئة الحزمة. الافتراضي 250 barg.",cylConsumed:"التدفق المستهلك",cylConsumedHint:"تدفق FAD يستهلكه العميل باستمرار من حزمة الأسطوانات. إذا كان ≥ تدفق المعزز فلا يمكن إعادة التعبئة.",msTitle:"نظام Master/Slave",msNote:"سيتم ربط الآلات ببعضها عبر نظام Master/Slave.",msExpl:"يتكون نظام Master/Slave من آلة واحدة تعمل كـ Master وبقية الآلات كـ Slave: تحدد Master أي آلة تبدأ ومتى، مع تحسين ساعات التشغيل وعدد التشغيلات/ساعة. عند الحاجة إلى التشغيل تبدأ الآلة الأولى؛ إذا لم يرتفع ضغط الضخ خلال 10 ثوانٍ تبدأ الثانية، وهكذا حتى تعمل جميع الآلات أو يبدأ الضغط بالارتفاع. عند بلوغ الضغط الأقصى تتوقف جميع الآلات في وقت واحد وتنتقل إلى الاستعداد للتشغيل التالي، الذي يحدث عندما ينخفض ضغط الضخ تحت نقطة الضبط و(في حال وجود buffer) يكون ضغط الشفط ضمن نطاق buffer.",
     copyright:"© 2026 Nardi Compressori S.r.l."},
 };
 
@@ -624,7 +652,8 @@ const PDF_LABELS = {
        startShort:"Avvio", stopShort:"Arresto",
        bufferTooLarge:"Volume buffer richiesto > 1500 L — viene proposta solo la soluzione senza buffer.",
        qAsp:"Portata aspirata", qDel:"Portata resa",
-       balanceFlows:"Portata aspirata e resa @ pressione di pareggio" },
+       balanceFlows:"Portata aspirata e resa @ pressione di pareggio",
+       cylSection:"Riempimento pacco bombole", cylN:"Numero bombole", cylV:"Volume per bombola", cylTime:"Tempo riempimento (da vuoto)", cylTotalAir:"Aria totale richiesta (FAD)", cylRestart:"Pressione di ripartenza", cylRefillTime:"Tempo refill (da P. ripartenza)", cylRefillAir:"Aria refill richiesta (FAD)", cylConsumed:"Portata consumata", msTitle:"Sistema Master/Slave", msNote:"Le macchine saranno collegate tra loro tramite sistema Master/Slave.", msExpl:"Il sistema Master/Slave consiste in una macchina che fa da Master e tutte le altre da Slave: la Master decide chi deve partire e quando, ottimizzando le ore di utilizzo e gli avvii/h. Quando è necessaria una partenza parte la prima macchina; se entro 10 secondi non vi è un aumento della pressione di mandata, parte la seconda macchina, e così via finché tutte le macchine sono accese o la pressione di mandata inizia a crescere. Al raggiungimento della pressione massima tutte le macchine si fermano contemporaneamente e vanno in standby per il prossimo avvio, che avviene quando la pressione di mandata scende sotto il setpoint e (se presente il buffer) la pressione di aspirazione rientra nel range del buffer." },
   en:{ inputData:"Input data", outputData:"Output data",
        reqAsp:"Requested aspirated flow", reqDel:"Requested delivered flow (FAD)",
        redUp:"Upstream reducer (setpoint)", redDown:"Downstream reducer (setpoint)",
@@ -633,7 +662,8 @@ const PDF_LABELS = {
        startShort:"Start", stopShort:"Stop",
        bufferTooLarge:"Required buffer volume > 1500 L — only the no-buffer solution is shown.",
        qAsp:"Aspirated flow", qDel:"Delivered flow",
-       balanceFlows:"Aspirated and delivered flow @ balance pressure" },
+       balanceFlows:"Aspirated and delivered flow @ balance pressure",
+       cylSection:"Cylinder rack filling", cylN:"Number of cylinders", cylV:"Volume per cylinder", cylTime:"Fill time (from empty)", cylTotalAir:"Total air required (FAD)", cylRestart:"Restart pressure", cylRefillTime:"Refill time (from restart P)", cylRefillAir:"Refill air required (FAD)", cylConsumed:"Consumed flow", msTitle:"Master/Slave system", msNote:"The machines will be interconnected via a Master/Slave system.", msExpl:"The Master/Slave system has one machine acting as Master and the others as Slaves: the Master decides which unit must start and when, optimising operating hours and starts/h. When a start is required the first machine starts; if discharge pressure does not rise within 10 s the second machine starts, and so on until either all machines are running or discharge pressure begins to rise. When maximum pressure is reached all machines stop simultaneously and go to standby for the next start, which occurs when discharge pressure falls below the setpoint and (when a buffer is present) intake pressure is within the buffer range." },
   de:{ inputData:"Eingabedaten", outputData:"Ausgabedaten",
        reqAsp:"Geforderter Ansaugdurchfluss", reqDel:"Geforderter Abgabedurchfluss (FAD)",
        redUp:"Vordruckminderer (Sollwert)", redDown:"Hinterdruckminderer (Sollwert)",
@@ -642,7 +672,8 @@ const PDF_LABELS = {
        startShort:"Start", stopShort:"Stopp",
        bufferTooLarge:"Erforderliches Puffervolumen > 1500 L — nur die Lösung ohne Puffer wird vorgeschlagen.",
        qAsp:"Ansaugdurchfluss", qDel:"Abgabedurchfluss",
-       balanceFlows:"Ansaug- und Abgabedurchfluss am Ausgleichspunkt" },
+       balanceFlows:"Ansaug- und Abgabedurchfluss am Ausgleichspunkt",
+       cylSection:"Flaschenpaket-Befüllung", cylN:"Anzahl Flaschen", cylV:"Volumen pro Flasche", cylTime:"Befüllzeit (ab leer)", cylTotalAir:"Erforderliche Luftmenge (FAD)", cylRestart:"Wiederanlauf-Druck", cylRefillTime:"Nachfüllzeit (ab Anlaufdruck)", cylRefillAir:"Nachfüll-Luftmenge (FAD)", cylConsumed:"Verbrauchsmenge", msTitle:"Master/Slave-System", msNote:"Die Maschinen werden über ein Master/Slave-System verbunden.", msExpl:"Beim Master/Slave-System fungiert eine Maschine als Master und die übrigen als Slaves: der Master entscheidet, welche Einheit wann startet, und optimiert Betriebsstunden und Starts/h. Bei Startanforderung startet die erste Maschine; steigt der Enddruck nicht innerhalb von 10 s, startet die zweite, usw., bis entweder alle Maschinen laufen oder der Enddruck zu steigen beginnt. Bei Erreichen des Höchstdrucks stoppen alle Maschinen gleichzeitig und gehen in Standby für den nächsten Start, der erfolgt, sobald der Enddruck unter den Sollwert fällt und (falls Buffer vorhanden) der Saugdruck im Buffer-Bereich liegt." },
   fr:{ inputData:"Données d'entrée", outputData:"Données de sortie",
        reqAsp:"Débit aspiré demandé", reqDel:"Débit refoulé demandé (FAD)",
        redUp:"Détendeur amont (consigne)", redDown:"Détendeur aval (consigne)",
@@ -651,7 +682,8 @@ const PDF_LABELS = {
        startShort:"Démarr.", stopShort:"Arrêt",
        bufferTooLarge:"Volume du ballon requis > 1500 L — seule la solution sans ballon est proposée.",
        qAsp:"Débit aspiré", qDel:"Débit refoulé",
-       balanceFlows:"Débit aspiré et refoulé au point d'équilibre" },
+       balanceFlows:"Débit aspiré et refoulé au point d'équilibre",
+       cylSection:"Remplissage du cadre bouteilles", cylN:"Nombre de bouteilles", cylV:"Volume par bouteille", cylTime:"Temps de remplissage (à vide)", cylTotalAir:"Air total requis (FAD)", cylRestart:"Pression de redémarrage", cylRefillTime:"Temps de recharge (depuis P. redém.)", cylRefillAir:"Air de recharge requis (FAD)", cylConsumed:"Débit consommé", msTitle:"Système Master/Slave", msNote:"Les machines seront reliées entre elles par un système Master/Slave.", msExpl:"Le système Master/Slave comporte une machine en Master et les autres en Slave : le Master décide quelle unité démarre et quand, en optimisant les heures de service et les démarrages/h. Lors d'une demande de démarrage la première machine démarre ; si la pression de refoulement n'augmente pas en 10 s la deuxième démarre, et ainsi de suite jusqu'à ce que toutes soient en service ou que la pression commence à monter. À la pression maximale toutes les machines s'arrêtent simultanément et passent en attente du prochain démarrage, qui survient lorsque la pression de refoulement descend sous le seuil et (si un buffer est présent) la pression d'aspiration est dans la plage du buffer." },
   es:{ inputData:"Datos de entrada", outputData:"Datos de salida",
        reqAsp:"Caudal aspirado solicitado", reqDel:"Caudal entregado solicitado (FAD)",
        redUp:"Reductor aguas arriba (consigna)", redDown:"Reductor aguas abajo (consigna)",
@@ -660,7 +692,8 @@ const PDF_LABELS = {
        startShort:"Arranque", stopShort:"Parada",
        bufferTooLarge:"Volumen del depósito requerido > 1500 L — solo se muestra la solución sin depósito.",
        qAsp:"Caudal aspirado", qDel:"Caudal entregado",
-       balanceFlows:"Caudal aspirado y entregado en el punto de equilibrio" },
+       balanceFlows:"Caudal aspirado y entregado en el punto de equilibrio",
+       cylSection:"Llenado del paquete de botellas", cylN:"Número de botellas", cylV:"Volumen por botella", cylTime:"Tiempo de llenado (desde vacío)", cylTotalAir:"Aire total requerido (FAD)", cylRestart:"Presión de rearranque", cylRefillTime:"Tiempo de recarga (desde P. rearr.)", cylRefillAir:"Aire de recarga requerido (FAD)", cylConsumed:"Caudal consumido", msTitle:"Sistema Master/Slave", msNote:"Las máquinas se conectarán entre sí mediante un sistema Master/Slave.", msExpl:"El sistema Master/Slave tiene una máquina actuando como Master y las demás como Slaves: el Master decide qué unidad arranca y cuándo, optimizando horas de servicio y arranques/h. Cuando se requiere un arranque parte la primera máquina; si en 10 s la presión de descarga no sube parte la segunda, y así sucesivamente hasta que todas estén funcionando o la presión empiece a subir. Al alcanzar la presión máxima todas las máquinas se paran al mismo tiempo y quedan en stand-by para el próximo arranque, que ocurre cuando la presión de descarga cae por debajo del setpoint y (si hay buffer) la presión de aspiración está dentro del rango del buffer." },
   pt:{ inputData:"Dados de entrada", outputData:"Dados de saída",
        reqAsp:"Vazão aspirada solicitada", reqDel:"Vazão entregue solicitada (FAD)",
        redUp:"Redutor a montante (setpoint)", redDown:"Redutor a jusante (setpoint)",
@@ -669,7 +702,8 @@ const PDF_LABELS = {
        startShort:"Partida", stopShort:"Parada",
        bufferTooLarge:"Volume do reservatório necessário > 1500 L — apenas a solução sem reservatório é proposta.",
        qAsp:"Vazão aspirada", qDel:"Vazão entregue",
-       balanceFlows:"Vazão aspirada e entregue no ponto de equilíbrio" },
+       balanceFlows:"Vazão aspirada e entregue no ponto de equilíbrio",
+       cylSection:"Enchimento do pacote de cilindros", cylN:"Número de cilindros", cylV:"Volume por cilindro", cylTime:"Tempo de enchimento (desde vazio)", cylTotalAir:"Ar total necessário (FAD)", cylRestart:"Pressão de reativação", cylRefillTime:"Tempo de recarga (desde P. reat.)", cylRefillAir:"Ar de recarga necessário (FAD)", cylConsumed:"Caudal consumido", msTitle:"Sistema Master/Slave", msNote:"As máquinas serão interligadas através de um sistema Master/Slave.", msExpl:"O sistema Master/Slave tem uma máquina como Master e as restantes como Slaves: o Master decide qual unidade arranca e quando, otimizando horas de serviço e arranques/h. Quando é necessário um arranque parte a primeira máquina; se a pressão de descarga não subir em 10 s parte a segunda, e assim sucessivamente até todas estarem em serviço ou a pressão começar a subir. Ao atingir a pressão máxima todas as máquinas param simultaneamente e ficam em standby para o próximo arranque, que ocorre quando a pressão de descarga desce abaixo do setpoint e (se houver buffer) a pressão de aspiração está dentro da gama do buffer." },
   ru:{ inputData:"Input data", outputData:"Output data",
        reqAsp:"Requested aspirated flow", reqDel:"Requested delivered flow (FAD)",
        redUp:"Upstream reducer (setpoint)", redDown:"Downstream reducer (setpoint)",
@@ -678,7 +712,8 @@ const PDF_LABELS = {
        startShort:"Start", stopShort:"Stop",
        bufferTooLarge:"Required buffer volume > 1500 L — only the no-buffer solution is shown.",
        qAsp:"Aspirated flow", qDel:"Delivered flow",
-       balanceFlows:"Aspirated and delivered flow @ balance pressure" },
+       balanceFlows:"Aspirated and delivered flow @ balance pressure",
+       cylSection:"Cylinder rack filling", cylN:"Number of cylinders", cylV:"Volume per cylinder", cylTime:"Fill time (from empty)", cylTotalAir:"Total air required (FAD)", cylRestart:"Restart pressure", cylRefillTime:"Refill time (from restart P)", cylRefillAir:"Refill air required (FAD)", cylConsumed:"Consumed flow", msTitle:"Master/Slave system", msNote:"The machines will be interconnected via a Master/Slave system.", msExpl:"The Master/Slave system has one machine acting as Master and the others as Slaves: the Master decides which unit must start and when, optimising operating hours and starts/h. When a start is required the first machine starts; if discharge pressure does not rise within 10 s the second machine starts, and so on until either all machines are running or discharge pressure begins to rise. When maximum pressure is reached all machines stop simultaneously and go to standby for the next start, which occurs when discharge pressure falls below the setpoint and (when a buffer is present) intake pressure is within the buffer range." },
   zh:{ inputData:"Input data", outputData:"Output data",
        reqAsp:"Requested aspirated flow", reqDel:"Requested delivered flow (FAD)",
        redUp:"Upstream reducer (setpoint)", redDown:"Downstream reducer (setpoint)",
@@ -687,7 +722,8 @@ const PDF_LABELS = {
        startShort:"Start", stopShort:"Stop",
        bufferTooLarge:"Required buffer volume > 1500 L — only the no-buffer solution is shown.",
        qAsp:"Aspirated flow", qDel:"Delivered flow",
-       balanceFlows:"Aspirated and delivered flow @ balance pressure" },
+       balanceFlows:"Aspirated and delivered flow @ balance pressure",
+       cylSection:"Cylinder rack filling", cylN:"Number of cylinders", cylV:"Volume per cylinder", cylTime:"Fill time (from empty)", cylTotalAir:"Total air required (FAD)", cylRestart:"Restart pressure", cylRefillTime:"Refill time (from restart P)", cylRefillAir:"Refill air required (FAD)", cylConsumed:"Consumed flow", msTitle:"Master/Slave system", msNote:"The machines will be interconnected via a Master/Slave system.", msExpl:"The Master/Slave system has one machine acting as Master and the others as Slaves: the Master decides which unit must start and when, optimising operating hours and starts/h. When a start is required the first machine starts; if discharge pressure does not rise within 10 s the second machine starts, and so on until either all machines are running or discharge pressure begins to rise. When maximum pressure is reached all machines stop simultaneously and go to standby for the next start, which occurs when discharge pressure falls below the setpoint and (when a buffer is present) intake pressure is within the buffer range." },
   ar:{ inputData:"Input data", outputData:"Output data",
        reqAsp:"Requested aspirated flow", reqDel:"Requested delivered flow (FAD)",
        redUp:"Upstream reducer (setpoint)", redDown:"Downstream reducer (setpoint)",
@@ -696,8 +732,55 @@ const PDF_LABELS = {
        startShort:"Start", stopShort:"Stop",
        bufferTooLarge:"Required buffer volume > 1500 L — only the no-buffer solution is shown.",
        qAsp:"Aspirated flow", qDel:"Delivered flow",
-       balanceFlows:"Aspirated and delivered flow @ balance pressure" },
+       balanceFlows:"Aspirated and delivered flow @ balance pressure",
+       cylSection:"Cylinder rack filling", cylN:"Number of cylinders", cylV:"Volume per cylinder", cylTime:"Fill time (from empty)", cylTotalAir:"Total air required (FAD)", cylRestart:"Restart pressure", cylRefillTime:"Refill time (from restart P)", cylRefillAir:"Refill air required (FAD)", cylConsumed:"Consumed flow", msTitle:"Master/Slave system", msNote:"The machines will be interconnected via a Master/Slave system.", msExpl:"The Master/Slave system has one machine acting as Master and the others as Slaves: the Master decides which unit must start and when, optimising operating hours and starts/h. When a start is required the first machine starts; if discharge pressure does not rise within 10 s the second machine starts, and so on until either all machines are running or discharge pressure begins to rise. When maximum pressure is reached all machines stop simultaneously and go to standby for the next start, which occurs when discharge pressure falls below the setpoint and (when a buffer is present) intake pressure is within the buffer range." },
 };
+
+/* =============================================================
+   DELIVERY-TANK LABELS (BM family, ≤48 bar)
+   Standalone i18n table for the new "serbatoio di mandata" feature
+   so we don't have to thread new keys through all 9 entries of T /
+   PDF_LABELS.  Italian primary, English fallback for everything else.
+   ============================================================= */
+const DLV_TANK_SIZES = [500, 1000, 1500, 2000, 3000];  // standard sizes [L]
+const DLV_MAX_STARTS = 8;                              // ≤ 8 starts/hour
+const DLV_LABELS = {
+  it: { section:"Serbatoio di mandata",
+        subtitle:"Sistema con serbatoio di accumulo a valle del booster",
+        vol:"Volume serbatoio", volHint:"Volume del serbatoio di accumulo (selezionabile tra le taglie standard 500 / 1000 / 1500 / 2000 / 3000 L).",
+        restart:"Pressione di ripartenza", restartHint:"Pressione minima a cui il booster si riattiva per ripressurizzare il serbatoio. Default = pressione di mandata − 5 bar; deve essere strettamente inferiore alla pressione di mandata.",
+        consumed:"Portata consumata", consumedHint:"Portata FAD prelevata in continuo dall'utenza. Se ≥ portata booster il refill non può completarsi.",
+        fillFromEmpty:"Tempo riempimento (da vuoto)", fillFromEmptyHint:"Tempo necessario per portare il serbatoio da 0 barg alla pressione di mandata.\nFormula: t [h] = V[L]/1000 · pOut[bar] / FAD_netto[m³/h] / etaV.",
+        refill:"Tempo refill (da P. ripartenza)", refillHint:"Tempo per ripressurizzare il serbatoio dalla pressione di ripartenza alla pressione di mandata.\nFormula: t [h] = V[L]/1000 · (pOut − pRipartenza) / FAD_netto / etaV.",
+        empty:"Tempo svuotamento", emptyHint:"Tempo durante il quale l'utenza svuota il serbatoio dalla pressione di mandata fino alla pressione di ripartenza, mentre il booster è fermo.\nFormula: t [h] = V[L]/1000 · (pOut − pRipartenza) / Q_consumata.\nVisualizzato solo quando viene specificata una portata consumata.",
+        starts:"Avvii/h", startsHint:"Numero stimato di avviamenti del booster all'ora.\nFormula: 60 / (tempo refill[min] + tempo svuotamento[min]).\nLimite consigliato: 8 avvii/h.",
+        maxStarts:"Limite avvii/h",
+        addonToggle:"Includi serbatoio di mandata nel calcolo",
+        belowMax:"≤ 8 avvii/h ✓", aboveMax:"⚠ supera 8 avvii/h",
+        invalidRestart:"⚠ La pressione di ripartenza deve essere inferiore alla pressione di mandata.",
+        overDemand:"⚠ Portata consumata ≥ FAD del booster: il refill non è possibile, il serbatoio non può essere mantenuto in pressione.",
+        note:"Il serbatoio agisce da accumulo: il booster lavora in cicli ON/OFF tra pressione di ripartenza e pressione di mandata.",
+        boosterFAD:"FAD booster",
+        notSet:"non specificata" },
+  en: { section:"Delivery tank",
+        subtitle:"System with a buffer tank downstream of the booster",
+        vol:"Tank volume", volHint:"Buffer tank volume (selectable from standard sizes 500 / 1000 / 1500 / 2000 / 3000 L).",
+        restart:"Restart pressure", restartHint:"Minimum pressure at which the booster restarts to repressurise the tank. Default = discharge pressure − 5 bar; must remain strictly below the discharge pressure.",
+        consumed:"Consumed flow", consumedHint:"Continuous FAD drawn by the customer. If ≥ booster FAD, the refill cycle cannot complete.",
+        fillFromEmpty:"Fill time (from empty)", fillFromEmptyHint:"Time to bring the tank from 0 barg up to the discharge pressure.\nFormula: t [h] = V[L]/1000 · pOut[bar] / FAD_net[m³/h] / etaV.",
+        refill:"Refill time (from restart P)", refillHint:"Time to repressurise the tank from the restart pressure up to the discharge pressure.\nFormula: t [h] = V[L]/1000 · (pOut − pStart) / FAD_net / etaV.",
+        empty:"Empty time", emptyHint:"Time the customer takes to drain the tank from discharge pressure down to restart pressure while the booster is OFF.\nFormula: t [h] = V[L]/1000 · (pOut − pStart) / Q_consumed.\nShown only when a consumed flow is specified.",
+        starts:"Starts/h", startsHint:"Estimated booster starts per hour.\nFormula: 60 / (refill time[min] + empty time[min]).\nRecommended limit: 8 starts/h.",
+        maxStarts:"Starts/h limit",
+        addonToggle:"Include delivery tank in the calculation",
+        belowMax:"≤ 8 starts/h ✓", aboveMax:"⚠ exceeds 8 starts/h",
+        invalidRestart:"⚠ The restart pressure must be lower than the discharge pressure.",
+        overDemand:"⚠ Consumed flow ≥ booster FAD: refill is not possible, the tank cannot be kept pressurised.",
+        note:"The tank acts as a buffer: the booster runs in ON/OFF cycles between restart pressure and discharge pressure.",
+        boosterFAD:"Booster FAD",
+        notSet:"not specified" },
+};
+const dlvL = (lang) => DLV_LABELS[lang] || DLV_LABELS.en;
 
 /* =============================================================
    TOOLTIP CONTENT (per language)
@@ -1216,7 +1299,7 @@ function computeFamily(fam, pIn_bar_user, pOut_bar, flowRequested_m3h_inlet){
         fadAtLow,   qInletAtLow:   fadAtLow  / etaV,
         fadAvg:    (fadAtHigh + fadAtLow) / 2,
         qInletAvg: (fadAtHigh + fadAtLow) / 2 / etaV,
-        fadAtEq,    qInletAtEq:    fadAtEq * 1.1,
+        fadAtEq,    qInletAtEq:    fadAtEq / etaV,
       };
     }
     return { ...r, n, fadTotal, qInletTotal, kWtotal, pEqGauge, pEqSaturated, bufferInfo, bufferFlows };
@@ -1284,8 +1367,12 @@ function App(){
     try{
       const saved = localStorage.getItem("nardi-flow-unit");
       const metricDefault = "m3h", imperialDefault = "cfm";
-      if (saved && ["m3h","lpm","cfm","cfh"].includes(saved)) return saved;
-      return (localStorage.getItem("nardi-units")==="imperial") ? imperialDefault : metricDefault;
+      const isImperial = localStorage.getItem("nardi-units")==="imperial";
+      const metricSet = ["m3h","lpm"], imperialSet = ["cfm","cfh"];
+      // Only honour the saved flowUnit if it belongs to the active unit system,
+      // otherwise fall back to the system default to keep units self-consistent.
+      if (saved && (isImperial ? imperialSet : metricSet).includes(saved)) return saved;
+      return isImperial ? imperialDefault : metricDefault;
     }catch(e){ return "m3h"; }
   });
   const t = T[lang];
@@ -1295,13 +1382,7 @@ function App(){
     document.documentElement.dir = lang==="ar"?"rtl":"ltr";
     document.documentElement.lang = lang;
   },[lang]);
-  useEffect(()=>{
-    try{localStorage.setItem("nardi-units",units)}catch(e){}
-    // If user switches SI<->IMP, default the flow unit to the sensible one if it's in the opposite system
-    const metricUnits = ["m3h","lpm"], imperialUnits = ["cfm","cfh"];
-    if (units==="metric" && imperialUnits.includes(flowUnit)) setFlowUnit("m3h");
-    if (units==="imperial" && metricUnits.includes(flowUnit)) setFlowUnit("cfm");
-  },[units]);
+  useEffect(()=>{ try{localStorage.setItem("nardi-units",units)}catch(e){} },[units]);
   useEffect(()=>{ try{localStorage.setItem("nardi-flow-unit",flowUnit)}catch(e){} },[flowUnit]);
 
   const [pIn,setPIn] = useState("");
@@ -1312,6 +1393,80 @@ function App(){
   const [selectedModel,setSelectedModel] = useState(null);
   const [bufferEnabled,setBufferEnabled] = useState(true); // toggle CON/SENZA buffer (solo BM/BON2)
   const [selectedBufferSize,setSelectedBufferSize] = useState(null); // null = usa taglia minima calcolata
+  // ── Storage / accumulation add-on (cylinder rack OR delivery tank) ──
+  // Single toggle that gates BOTH the cylinder-rack section (BON2 / BM > 48 bar)
+  // AND the delivery-tank section (BM ≤ 48 bar).  Customers don't always want it.
+  const [addonEnabled,setAddonEnabled] = useState(true);
+
+  // BON2 / BM>48 cylinder-rack filling parameters (defaults: typical 12 × 50 L pack)
+  const [cylN,setCylN] = useState("12");
+  const [cylV,setCylV] = useState("50");
+  // Restart pressure (bar gauge): minimum cylinder pressure at which the booster
+  // must reactivate to refill the rack. Empty string => use default (= 250 barg, capped at pOut-1).
+  const [cylRestart,setCylRestart] = useState("");
+  // Customer flow consumption from the rack while booster is refilling.
+  // Empty string = 0 (no consumption).  When > 0 it slows the refill; when
+  // ≥ booster FAD the refill cannot complete and the UI shows "-:--".
+  const [cylConsumed,setCylConsumed] = useState("");
+
+  // BM ≤48 bar delivery-tank parameters.  Same UX as cylinder rack:
+  //   - Volume selectable from {500, 1000, 1500, 2000, 3000} L (default 1000 L).
+  //   - Restart pressure: empty => default (pOut − 5 bar, capped at pOut − 1).
+  //   - Consumed flow: empty => no consumption (empty time + starts/h shown as "—").
+  const [dlvV,setDlvV] = useState("1000");
+  const [dlvRestart,setDlvRestart] = useState("");
+  const [dlvConsumed,setDlvConsumed] = useState("");
+
+  // === Unit-toggle handlers (BUG-01 fix): convert displayed values when toggling SI<->IMP or flow unit ===
+  // Round-trip-safe number formatting: keeps enough decimals so converting
+  // back to the source unit yields the original input within ±0.5%.
+  // Pressure: 3 dp for bar/MPa; 2 dp for psig/psia (psig step ≈ 0.069 bar so 2 dp keeps ≥3 sig figs).
+  // Flow: 3 dp for m3h/cfm; 1 dp for lpm/cfh (those are already large numbers, 1 dp is enough).
+  const fmtNum = (n, dp) => {
+    if (!Number.isFinite(n)) return "";
+    const f = Math.pow(10, dp);
+    return (Math.round(n * f) / f).toString();
+  };
+  const handleSetUnits = (newU) => {
+    if (newU === units) return;
+    const oldU = units;
+    const convP = (s) => {
+      if (s === "" || isNaN(parseFloat(s))) return s;
+      const inBar = toMetric.pressure(parseFloat(s), oldU);
+      const out   = fromMetric.pressure(inBar, newU);
+      // Imperial pressure (psig) → 2 dp keeps ≈ ±0.034 bar precision.
+      // Metric pressure (bar)   → 3 dp keeps ±0.0005 bar (≈ 0.007 psi) precision.
+      return fmtNum(out, newU === "imperial" ? 2 : 3);
+    };
+    setPIn(convP(pIn));
+    setPOut(convP(pOut));
+    // Cross-system flow conversion (m3h/lpm <-> cfm/cfh) — pick a sensible default per system.
+    const metricUnits = ["m3h","lpm"], imperialUnits = ["cfm","cfh"];
+    let newFU = flowUnit;
+    if (newU === "metric"   && imperialUnits.includes(flowUnit)) newFU = "m3h";
+    if (newU === "imperial" && metricUnits.includes(flowUnit))   newFU = "cfm";
+    if (newFU !== flowUnit) {
+      if (flow !== "" && !isNaN(parseFloat(flow))) {
+        const inM3H = flowToM3H(parseFloat(flow), flowUnit);
+        const out   = flowFromM3H(inM3H, newFU);
+        // m3h/cfm are small numbers (typical 1–500) → 3 dp; lpm/cfh are 60× larger → 1 dp suffices.
+        const dec = (newFU === "lpm" || newFU === "cfh") ? 1 : 3;
+        setFlow(fmtNum(out, dec));
+      }
+      setFlowUnit(newFU);
+    }
+    setUnits(newU);
+  };
+  const handleSetFlowUnit = (newFU) => {
+    if (newFU === flowUnit) return;
+    if (flow !== "" && !isNaN(parseFloat(flow))) {
+      const inM3H = flowToM3H(parseFloat(flow), flowUnit);
+      const out   = flowFromM3H(inM3H, newFU);
+      const dec = (newFU === "lpm" || newFU === "cfh") ? 1 : 3;
+      setFlow(fmtNum(out, dec));
+    }
+    setFlowUnit(newFU);
+  };
 
   const pIn_bar  = pIn  === "" || isNaN(parseFloat(pIn))  ? null : toMetric.pressure(parseFloat(pIn),units);
   const pOut_bar = pOut === "" || isNaN(parseFloat(pOut)) ? null : toMetric.pressure(parseFloat(pOut),units);
@@ -1390,7 +1545,15 @@ function App(){
   useEffect(()=>{ setSelectedBufferSize(null); }, [result]);
 
   const uLbl = unitLabels[units];
-  const fmt = (v, d=1) => v==null || isNaN(v) ? "—" : (+v).toFixed(d).replace(/\.?0+$/,"");
+  // Strip trailing zeros ONLY after the decimal point — never inside integers.
+  // BUG: the previous regex /\.?0+$/ ate trailing 0s of integers, so
+  //      fmt(50,0)="5", fmt(250,0)="25", fmt(100,0)="1".  This produced the
+  //      "Volume 5 L" PDF and "Pressione di ripartenza 25 barg" UI typos.
+  const fmt = (v, d=1) => {
+    if (v==null || isNaN(v)) return "—";
+    const s = (+v).toFixed(d);
+    return s.includes(".") ? s.replace(/\.?0+$/,"") : s;
+  };
   const fmtP = v => {
     if (v == null) return "—";
     const vC = fromMetric.pressure(v, units);
@@ -1424,8 +1587,8 @@ function App(){
               )}
             </select>
             <div className="unit-toggle" role="tablist">
-              <button className={units==="metric"?"active":""} onClick={()=>setUnits("metric")} aria-pressed={units==="metric"}>{t.metric}</button>
-              <button className={units==="imperial"?"active":""} onClick={()=>setUnits("imperial")} aria-pressed={units==="imperial"}>{t.imperial}</button>
+              <button className={units==="metric"?"active":""} onClick={()=>handleSetUnits("metric")} aria-pressed={units==="metric"}>{t.metric}</button>
+              <button className={units==="imperial"?"active":""} onClick={()=>handleSetUnits("imperial")} aria-pressed={units==="imperial"}>{t.imperial}</button>
             </div>
           </div>
         </div>
@@ -1455,7 +1618,7 @@ function App(){
                 {flowUnitOptions.map(fu => (
                   <button key={fu}
                     className={flowUnit===fu?"active":""}
-                    onClick={()=>setFlowUnit(fu)}
+                    onClick={()=>handleSetFlowUnit(fu)}
                     aria-pressed={flowUnit===fu}
                   >{FLOW_UNIT_LBL[fu]}</button>
                 ))}
@@ -1574,14 +1737,191 @@ function App(){
             const effectiveBufferOn = bufferEnabled && bufferFeasible;
             // Toggle visibile solo se il buffer è effettivamente fattibile (≤ 1500 L).
             const showBufferToggle = isBMBON2 && bf != null && bufferFeasible;
+            const isBON2 = best.family === "BON2";
 
             let newBuf = null; // calcolato sotto nella sezione CON buffer
 
+            // === Cylinder-rack filling (BON2 always; BM only when pOut > 48 bar) ===
+            // For BM at low pressure (≤ 48 bar) the standard buffer-tank logic
+            // (500/1000/1500/2000 L) applies instead — the rack is irrelevant.
+            //
+            // Use the average delivered flow over the operating cycle:
+            //  - if buffer ON: use bf.fadAvg (cycle average, more realistic)
+            //  - else: use best.fadTotal (steady-state delivered flow at requested pIn)
+            //
+            // Fill-time formula (validated against Nardi BON2-140-350 test case):
+            //   t [h] = (N * V_L / 1000) * ΔP / FAD_net / etaV
+            //   where  ΔP        = full fill: pOut_bar  (from empty)
+            //                      refill   : pOut_bar - pStart_bar
+            //          FAD_net   = booster FAD − customer consumption
+            //                      (if customer consumes part of the rack output
+            //                       while the booster is filling, the net inflow
+            //                       to the rack is reduced)
+            //          pStart    = user-set restart pressure (default 250 barg)
+            //          etaV      = 0.95 BON2/CNG, 0.90 CM/CB/BM
+            //
+            // Test case (BON2): 16 × 50 L, ΔP = 300 bar, FAD = 20 m³/h, etaV = 0.95
+            //   → (16*50/1000)*300/20/0.95 = 12.63 h = 12h 38m  ✓
+            //
+            // When customer consumption ≥ booster FAD, the rack cannot ever refill
+            // → t_s_refill = Infinity → UI/PDF show "-:--".
+            const isBM = best.family === "BM";
+            const isBMHigh = isBM && pOut_bar != null && pOut_bar > 48;   // BM with rack regime
+            // The cylinder-rack regime applies for BON2 (any pOut) and BM > 48 bar,
+            // but only when the user has enabled the storage add-on toggle.
+            const cylRegime = isBON2 || isBMHigh;
+            const cylApplies = cylRegime && addonEnabled;
+            const cylFill = (() => {
+              if (!cylApplies) return null;
+              const N = parseInt(cylN, 10);
+              const V_L = parseFloat(cylV);
+              if (!Number.isFinite(N) || !Number.isFinite(V_L) || N <= 0 || V_L <= 0) return null;
+              if (pOut_bar == null || pOut_bar <= 0) return null;
+              // Restart pressure: default 250 barg, capped to (pOut − 1) so it stays
+              // strictly below discharge.  If pOut ≤ 1, fall back to 0.
+              const pRestartDefault = Math.min(250, Math.max(0, pOut_bar - 1));
+              const pStart_bar = (cylRestart === "" || cylRestart == null)
+                ? pRestartDefault
+                : (() => { const v = parseFloat(cylRestart);
+                           return Number.isFinite(v) && v >= 0 && v < pOut_bar ? v : pRestartDefault; })();
+              // Customer flow consumption from the rack (m³/h FAD).  Empty/invalid → 0.
+              const consumed_m3h = (() => {
+                if (cylConsumed === "" || cylConsumed == null) return 0;
+                const v = parseFloat(cylConsumed);
+                return Number.isFinite(v) && v >= 0 ? v : 0;
+              })();
+              // Booster FAD (use buffer-cycle average when buffer ON, else steady-state).
+              const fad_m3h = (bf && effectiveBufferOn && bf.fadAvg != null) ? bf.fadAvg
+                            : (best.fadTotal != null ? best.fadTotal : null);
+              if (fad_m3h == null || fad_m3h <= 0) return null;
+              // Net flow into the rack = booster delivered − customer consumption.
+              const fadNet_m3h = fad_m3h - consumed_m3h;
+              const eV = result.etaV || 0.95;
+
+              // Full fill (assumes empty cylinders → pOut). Cannot complete when
+              // consumption ≥ delivered.
+              const dP_full = pOut_bar - 0;
+              const totalAir_m3 = (N * V_L / 1000) * dP_full / eV;
+              const t_h_full = (fadNet_m3h > 0) ? (totalAir_m3 / fadNet_m3h) : Infinity;
+
+              // Refill from pStart → pOut (operational restart cycle).
+              const dP_refill = pOut_bar - pStart_bar;
+              const refillAir_m3 = (N * V_L / 1000) * dP_refill / eV;
+              const t_h_refill = (fadNet_m3h > 0) ? (refillAir_m3 / fadNet_m3h) : Infinity;
+
+              return { N, V_L, totalAir_m3, fad_m3h,
+                       consumed_m3h, fadNet_m3h,
+                       t_s: t_h_full === Infinity ? Infinity : t_h_full * 3600,
+                       pStart_bar, pRestartDefault,
+                       t_s_refill: t_h_refill === Infinity ? Infinity : t_h_refill * 3600,
+                       refillAir_m3 };
+            })();
+
+            // ─────────────────────────────────────────────────────────────────────
+            //  BM family, pOut ≤ 48 bar  →  DELIVERY TANK ("serbatoio di mandata")
+            //  parallel UX to the cylinder-rack regime (BON2 / BM > 48 bar).  User
+            //  picks the tank volume from {500,1000,1500,2000,3000} L and the
+            //  restart pressure (default = pOut − 5 bar).  We then compute:
+            //    - fill time from empty (0 → pOut)
+            //    - refill time (pStart → pOut, with the booster pushing fad_net)
+            //    - empty time (pOut → pStart, customer alone draining at Q)  — only
+            //      shown when the customer demand Q is specified.
+            //    - starts/h = 60 / (t_refill_min + t_empty_min)               — same.
+            //
+            //  Volumetric formulas (single tank, mirror of cylinder rack with N=1):
+            //    t_fill[h]   = V[L]/1000 · pOut[bar]              / FAD_net / etaV
+            //    t_refill[h] = V[L]/1000 · (pOut − pStart)        / FAD_net / etaV
+            //    t_empty[h]  = V[L]/1000 · (pOut − pStart)        / Q_consumed
+            //    starts/h    = 60 / (t_refill_min + t_empty_min)  = 1 / T_cycle_h
+            //
+            //  Constraints:
+            //    pStart < pOut       (caller-side validation, fallback to default)
+            //    Q < FAD_booster     (otherwise refill never completes → "-:--")
+            // ─────────────────────────────────────────────────────────────────────
+            const isBMLow = isBM && pOut_bar != null && pOut_bar > 0 && pOut_bar <= 48;
+            const dlvRegime = isBMLow;
+            const dlvApplies = dlvRegime && addonEnabled;
+            const dlvTank = (() => {
+              if (!dlvApplies) return null;
+              const fad_m3h = best.fadTotal;
+              if (fad_m3h == null || fad_m3h <= 0) return null;
+
+              // Tank volume — selectable from DLV_TANK_SIZES, default 1000 L
+              const V_L_raw = parseFloat(dlvV);
+              const V_L = (Number.isFinite(V_L_raw) && DLV_TANK_SIZES.includes(V_L_raw))
+                ? V_L_raw : 1000;
+
+              // Restart pressure — default = pOut − 5 bar, never above pOut − 1.
+              // If the user typed something invalid (>= pOut, negative, NaN), we
+              // surface that via `restartInvalid` so the UI can warn but we still
+              // compute on the safe default to avoid blank KPIs.
+              const pRestartDefault = Math.max(0, Math.min(pOut_bar - 1, pOut_bar - 5));
+              let restartInvalid = false;
+              const pStart_bar = (() => {
+                if (dlvRestart === "" || dlvRestart == null) return pRestartDefault;
+                const v = parseFloat(dlvRestart);
+                if (!Number.isFinite(v) || v < 0)         { restartInvalid = true; return pRestartDefault; }
+                if (v >= pOut_bar)                         { restartInvalid = true; return pRestartDefault; }
+                return v;
+              })();
+
+              // Customer demand from the tank (m³/h FAD).  Empty/invalid → null
+              // (we keep "qSet" so we know whether to display empty-time / starts).
+              const qSet = !(dlvConsumed === "" || dlvConsumed == null);
+              const consumed_m3h = (() => {
+                if (!qSet) return 0;
+                const v = parseFloat(dlvConsumed);
+                return Number.isFinite(v) && v >= 0 ? v : 0;
+              })();
+              const overDemand = qSet && consumed_m3h >= fad_m3h;
+
+              const fadNet_m3h = Math.max(0, fad_m3h - consumed_m3h);
+              const eV = result.etaV || 0.90;   // BM family: 0.90
+
+              // V[m³] · ΔP[bar]  (Nm³ at standard conditions; the formula already
+              // accounts for the pressure ratio because pOut is in bar gauge ≈ bar abs at high p).
+              const dP_full   = pOut_bar;
+              const dP_refill = Math.max(0, pOut_bar - pStart_bar);
+              const t_h_full   = (fadNet_m3h > 0) ? ((V_L/1000) * dP_full   / fadNet_m3h / eV) : Infinity;
+              const t_h_refill = (fadNet_m3h > 0) ? ((V_L/1000) * dP_refill / fadNet_m3h / eV) : Infinity;
+              // Empty time uses customer Q only (booster is OFF).  No etaV here —
+              // it's a pure release of stored air through the consumer port.
+              const t_h_empty  = (qSet && consumed_m3h > 0)
+                ? ((V_L/1000) * dP_refill / consumed_m3h)
+                : null;
+
+              // Starts/h = 60 / (t_refill_min + t_empty_min)  (only when Q set)
+              const startsPerH = (qSet && consumed_m3h > 0
+                                  && Number.isFinite(t_h_refill) && t_h_refill > 0
+                                  && Number.isFinite(t_h_empty)  && t_h_empty  > 0)
+                ? 60 / (t_h_refill * 60 + t_h_empty * 60)
+                : null;
+
+              return {
+                V_L, fad_m3h, consumed_m3h, fadNet_m3h, qSet, overDemand,
+                pStart_bar, pRestartDefault, restartInvalid,
+                t_s_full:   t_h_full   === Infinity ? Infinity : t_h_full   * 3600,
+                t_s_refill: t_h_refill === Infinity ? Infinity : t_h_refill * 3600,
+                t_s_empty:  t_h_empty  == null      ? null     : t_h_empty  * 3600,
+                startsPerH,
+              };
+            })();
+
+            // Time formatter: h:mm for >= 1 h, MM:SS for >= 1 min, else seconds.
+            // Always shows at least 2 digits for the minor unit.
             const fmtTime = (sec) => {
               if (sec == null) return "—";
+              if (!Number.isFinite(sec)) return "-:-- h";   // unreachable refill (consumption ≥ FAD)
               if (sec < 60) return sec.toFixed(0) + " s";
-              if (sec < 3600) return (sec/60).toFixed(1) + " min";
-              return (sec/3600).toFixed(2) + " h";
+              if (sec < 3600) {
+                const m = Math.floor(sec/60);
+                const s = Math.round(sec - m*60);
+                return s === 0 ? `${m} min` : `${m}:${String(s).padStart(2,"0")} min`;
+              }
+              const h = Math.floor(sec/3600);
+              const m = Math.round((sec - h*3600)/60);
+              if (m === 60) return `${h+1}:00 h`;
+              return `${h}:${String(m).padStart(2,"0")} h`;
             };
             const fmtVol = (L) => {
               if (units === "imperial") return fmt(L / GAL_TO_L, 0) + " gal";
@@ -1694,14 +2034,16 @@ function App(){
               hrLine([232,93,46]); ln(4);
               doc.setDrawColor(220,220,220);
 
-              // Section/row helpers (defined early so they are usable before the schema)
+              // Section/row helpers (defined early so they are usable before the schema).
+              // Spacings tuned for SINGLE-PAGE layout: row pitch 4.6 mm and section gaps
+              // 2/3 mm so the Master/Slave footer block always fits below the scenario rows.
               const sHead = (txt) => {
                 doc.setFont("helvetica","bold"); doc.setFontSize(11); doc.setTextColor(232,93,46);
-                doc.text(txt, margin, y); ln(6);
+                doc.text(txt, margin, y); ln(5);
                 doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(50,50,50);
               };
               const row = (label, value) => {
-                doc.text(label+":", margin, y); doc.text(String(value), margin+78, y); ln(5.5);
+                doc.text(label+":", margin, y); doc.text(String(value), margin+78, y); ln(4.6);
               };
 
               // ── 1) Input data ──
@@ -1710,7 +2052,7 @@ function App(){
               row(tt.dischP, fmtP(pOut_bar));
               row(flowType==="aspirated" ? pp.reqAsp : pp.reqDel,
                   fmtF(flowType==="aspirated" ? result.qInletRequested : result.fadRequested));
-              ln(3); hrLine(); ln(5);
+              ln(2); hrLine(); ln(3);
 
               // ── 2) Synoptic schema ──
               const schW = contentW, schX = margin;
@@ -1750,43 +2092,202 @@ function App(){
                 doc.text("PR", cx, cy+hh+3.5, {align:"center"});
               };
 
+              // Helper: draw stylized cylinder rack (gas cylinder pack) for the PDF schema.
+              // (x,y) top-left, w×h total bounding box (mm).
+              const drawCylinderRackPDF = (doc, x, y, w, h) => {
+                const N = 5;                          // number of visible cylinder columns
+                const cylW = w * 0.12;                // each cylinder body width
+                const cylSp = (w - N*cylW) / (N+1);   // gap between cylinders
+                const cageTop = h * 0.32;             // where cage frame begins
+                const cageBot = h * 0.92;             // bottom of cage (feet below)
+                const cylTopY = h * 0.06;             // top of cylinder valve
+
+                // 1) Cylinders (visible above cage)
+                for (let i = 0; i < N; i++) {
+                  const cx = x + cylSp + i*(cylW+cylSp) + cylW/2;
+                  // Body (metallic gray)
+                  doc.setFillColor(170,175,180); doc.setDrawColor(70,70,75); doc.setLineWidth(0.25);
+                  doc.rect(cx-cylW/2, y+cylTopY+1.6, cylW, cageTop-cylTopY-1.0, 'FD');
+                  // Shoulder cap (industrial color – green for nitrogen-style)
+                  doc.setFillColor(45,120,70); doc.setDrawColor(25,80,45);
+                  doc.ellipse(cx, y+cylTopY+1.6, cylW/2, 0.7, 'FD');
+                  // Valve neck (dark)
+                  doc.setFillColor(70,70,70);
+                  doc.rect(cx-cylW/3, y+cylTopY+0.4, (cylW/3)*2, 1.3, 'F');
+                  // Valve handle dot
+                  doc.setFillColor(180,50,40);
+                  doc.ellipse(cx, y+cylTopY+0.4, cylW/3, 0.35, 'F');
+                }
+
+                // 2) Cage frame (outline)
+                doc.setDrawColor(110,110,110); doc.setLineWidth(0.6);
+                doc.rect(x, y+cageTop, w, cageBot-cageTop, 'S');
+
+                // 3) Steel front panel (lower portion of cage – tread plate)
+                const panelTop = y + cageTop + (cageBot-cageTop)*0.42;
+                const panelBot = y + cageBot;
+                doc.setFillColor(205,205,210); doc.setDrawColor(120,120,125); doc.setLineWidth(0.4);
+                doc.rect(x+0.6, panelTop, w-1.2, panelBot-panelTop, 'FD');
+                // Two oval handle slots in the plate
+                doc.setFillColor(80,80,80);
+                doc.ellipse(x + w*0.30, (panelTop+panelBot)/2, w*0.07, 0.55, 'F');
+                doc.ellipse(x + w*0.70, (panelTop+panelBot)/2, w*0.07, 0.55, 'F');
+
+                // 4) Side cage mesh (small X-pattern on left and right above the panel)
+                doc.setDrawColor(140,140,140); doc.setLineWidth(0.22);
+                const meshTop = y+cageTop + 0.6, meshBot = panelTop - 0.4;
+                const rows = 3, dy = (meshBot-meshTop)/rows;
+                for (let i = 0; i < rows; i++) {
+                  const yt = meshTop + i*dy, yb = yt + dy;
+                  // left panel (between x and x+3)
+                  doc.line(x+0.6, yt, x+3, yb); doc.line(x+3, yt, x+0.6, yb);
+                  // right panel (between x+w-3 and x+w)
+                  doc.line(x+w-3, yt, x+w-0.6, yb); doc.line(x+w-0.6, yt, x+w-3, yb);
+                }
+
+                // 5) Feet (under cage)
+                doc.setFillColor(100,100,100); doc.setDrawColor(70,70,75); doc.setLineWidth(0.3);
+                doc.rect(x+0.5, y+cageBot, 2.5, h-cageBot, 'F');
+                doc.rect(x+w-3, y+cageBot, 2.5, h-cageBot, 'F');
+              };
+
+              // ── Tank drawing for the PDF schematic ───────────────────────────
+              // Faithful 1:1 port of the app's tankSvg (38×78 viewBox) so the PDF
+              // matches what the user sees on screen (per request: "metti lo
+              // stesso disegno del buffer che vedo nell'app, non alterarlo").
+              //   - Used for BOTH buffer (withFill=true, has central blue fill
+              //     ellipse) and delivery tank (withFill=false, no fill ellipse —
+              //     "senza il cerchietto blu nel mezzo").
+              //   - (x, y) = top-left of the bounding box (mm); (w, h) = scaled
+              //     size — defaults preserve the on-screen aspect ratio.
+              const drawTankPDF = (doc, x, y, w, h, withFill) => {
+                const sx = w / 38, sy = h / 78;       // scale factors viewBox → mm
+                const tx = (vx) => x + vx * sx;
+                const ty = (vy) => y + vy * sy;
+                // Top cap (light blue ellipse, drawn first so the body covers
+                // its lower half — same z-order as the app SVG).
+                doc.setFillColor(208, 228, 247); doc.setDrawColor(59, 122, 201); doc.setLineWidth(0.4);
+                doc.ellipse(tx(19), ty(10), 16 * sx, 5 * sy, 'FD');
+                // Body (rounded rect for a slightly softer look at small sizes).
+                doc.setFillColor(232, 242, 252);
+                doc.rect(tx(3), ty(10), 32 * sx, 54 * sy, 'FD');
+                // Bottom cap (slightly darker — perspective shadow).
+                doc.setFillColor(196, 216, 240);
+                doc.ellipse(tx(19), ty(64), 16 * sx, 5 * sy, 'FD');
+                // Dashed gauge line at mid-height.  jsPDF's setLineDashPattern is
+                // available in v2; if unavailable we fall back to a solid thin line.
+                doc.setDrawColor(59, 122, 201); doc.setLineWidth(0.2);
+                if (typeof doc.setLineDashPattern === "function") {
+                  doc.setLineDashPattern([0.7, 0.5], 0);
+                  doc.line(tx(3), ty(38), tx(35), ty(38));
+                  doc.setLineDashPattern([], 0);
+                } else {
+                  doc.line(tx(3), ty(38), tx(35), ty(38));
+                }
+                // Central fill-level ellipse — buffer ONLY (omitted for delivery).
+                if (withFill) {
+                  doc.setFillColor(160, 196, 232); doc.setDrawColor(59, 122, 201); doc.setLineWidth(0.3);
+                  doc.ellipse(tx(19), ty(38), 16 * sx, 4.5 * sy, 'FD');
+                }
+              };
+
               const hasReducer = best.reducerUpstream != null;
               // Space reserved for PR symbol: 14mm (left-pipe+valve+right-pipe), plus 4mm gap each side = 22mm total
               const prReserve = hasReducer ? 22 : 0;
-              const boosterX = schX+schW-64;  // booster image x (fixed)
+              // Cylinder-rack reservation (only when BON2 + cylinder fill section is active).
+              // When the schema is fully crowded (buffer ON + upstream reducer + rack), there is
+              // not enough horizontal room for all four elements + arrows; in that single case we
+              // omit the rack from the schema (the cylinder data still appears in the Output Data
+              // table below, so no information is lost).
+              // Rack appears in PDF schema for BON2 (any pressure) and BM > 48 bar (cylApplies),
+              // when fill calculation is active and the schema is not over-crowded.
+              const showRackPDF = cylApplies && cylFill != null && !(bf && effectiveBufferOn && hasReducer);
+              // BM ≤48 bar with the storage add-on enabled → draw a delivery
+              // tank downstream of the booster.  Mutually exclusive with
+              // showRackPDF (different family / pressure regime).
+              const showDlvPDF = dlvApplies && dlvTank != null && !showRackPDF;
+              // Booster size — respect actual image aspect (~0.768 W/H) to avoid stretching.
+              const imgW2 = (showRackPDF || showDlvPDF) ? 17 : 19;
+              const imgH2 = (showRackPDF || showDlvPDF) ? 22 : 25;
+              const rackW = 20, rackH = 24;
+              // Delivery-tank PDF dims — match the on-screen tankSvg aspect (38×78
+              // → ≈0.49 W/H).  Slightly slimmer than the cylinder rack.
+              const dlvTankW_PDF = 14, dlvTankH_PDF = 28;
+              // === LAYOUT MODEL ===
+              // When rack is shown, the booster output labels (pOut + FAD) are placed INLINE
+              // between booster→rack (those data are booster output, not rack output), and
+              // the right-side label panel is suppressed.  Arrows between elements are
+              // equispaced for a clean printed schema.
+              // Inline labels REMOVED — the booster→rack arrow is now continuous with
+              // pOut + FAD printed ABOVE the arrow (no longer split mid-flow).  This
+              // also frees ≈22 mm of horizontal budget, which we redistribute to (a)
+              // a longer arrow1 starting at the left labels, (b) more room between
+              // tank and booster (avvio/arresto labels no longer overlap booster).
+              const inlineLblW = 0;
+              // Edge gap collapses to 2 mm whenever a downstream element (rack
+              // or delivery tank) is drawn — the element itself sits flush.
+              const rightLblGap = (showRackPDF || showDlvPDF) ? 2 : 22;
+              // Single generous span for booster→rack/tank (labels above need ≈28 mm).
+              const rackArrowSpan = 30;
+              const dlvArrowSpan  = 30;   // same span for symmetry with rack
+              const minArrowGap   = showRackPDF ? rackArrowSpan
+                                  : showDlvPDF  ? dlvArrowSpan
+                                  : 8;
 
-              // Arrow1: from left labels to buffer or (reducer/booster area)
+              // Booster X (anchor for right-side cluster).
+              //   showRackPDF: booster + ar (continuous, labels above) + rack + edge
+              //   showDlvPDF : booster + ar (continuous, labels above) + tank + edge
+              //   legacy     : booster + arrow + rightLbl
+              const boosterX = showRackPDF
+                ? (schX + schW - rightLblGap - rackW         - minArrowGap - imgW2)
+                : showDlvPDF
+                ? (schX + schW - rightLblGap - dlvTankW_PDF  - minArrowGap - imgW2)
+                : (schX + schW - rightLblGap - 4 - imgW2 - 16);
+
+              // === Arrow 1: from left labels to first downstream element (buffer / PR / booster) ===
+              // ar1L pulled left to schX+24 (was schX+36) so the arrow visually starts
+              // right after "6 barg / 100 m³/h" — no more floating gap.
               doc.setDrawColor(232,93,46); doc.setLineWidth(0.6);
-              const ar1L = schX+36;
-              const ar1R = (bf && effectiveBufferOn) ? schX+60 : boosterX - prReserve - 2;
+              const ar1L = schX+24;
+              const tankW2 = 15, tankH = 28;
+              // Tank moved left for the rack+buffer regime (was schX+46) so the avvio/
+              // arresto labels above ar2 have ≥40 mm of clear span — booster image no
+              // longer overlaps them.  Other regimes keep the original schX+46 anchor.
+              const tankX = (showRackPDF && bf && effectiveBufferOn)
+                ? Math.max(schX + 40, boosterX - 55)
+                : schX + 46;
+              const ar1R = (bf && effectiveBufferOn) ? tankX - 2 : boosterX - prReserve - 2;
               doc.line(ar1L, midY, ar1R-4, midY);
               doc.triangle(ar1R-4,midY-2, ar1R,midY, ar1R-4,midY+2, 'F');
 
-              // Buffer tank
+              // Buffer tank — uses the shared drawTankPDF helper so the PDF
+              // matches the on-screen tankSvg exactly (top cap + body + bottom
+              // cap + dashed gauge + central fill ellipse).  Per user request:
+              // "metti lo stesso disegno del buffer che vedo nell'app".
               if (bf && effectiveBufferOn) {
-                const tankX = schX+63, tankW2=15, tankH=28;
                 const tankY = midY - tankH/2;
-                doc.setFillColor(239,244,251); doc.setDrawColor(59,122,201); doc.setLineWidth(0.7);
-                doc.roundedRect(tankX, tankY, tankW2, tankH, 2, 2, 'FD');
-                doc.ellipse(tankX+tankW2/2, tankY+2, tankW2/2-1, 2.8, 'FD');
+                drawTankPDF(doc, tankX, tankY, tankW2, tankH, /*withFill*/ true);
 
-                // Arrow2: from tank to reducer (or booster)
+                // Arrow2: from tank to reducer (or booster).
+                // Length ≈ 28 mm, leaving room for the avvio/arresto cycle labels above it.
                 const ar2L = tankX+tankW2+2, ar2R = boosterX - prReserve - 2;
                 doc.setDrawColor(232,93,46); doc.setLineWidth(0.6);
                 doc.line(ar2L, midY, ar2R-4, midY);
                 doc.triangle(ar2R-4,midY-2, ar2R,midY, ar2R-4,midY+2, 'F');
 
-                // Labels above/below arrow2 — translated, same font size as side labels
-                const lbX = ar2L+2;
-                doc.setFontSize(8); doc.setTextColor(30,60,100);
+                // Labels above/below arrow2 — translated, same font size as side labels.
+                // We give the labels 1 mm padding from the tank wall and use 7 pt to
+                // ensure "Avvio: 999 barg" + flow value fit comfortably in the ≈28 mm span.
+                const lbX = ar2L+1;
+                doc.setFontSize(7); doc.setTextColor(30,60,100);
                 doc.setFont("helvetica","bold");
                 doc.text(`${pp.startShort}: ${fmtP(bf.pHigh)}`, lbX, midY-7, {align:"left"});
                 doc.setFont("helvetica","normal");
-                doc.text(fmtF(bf.qInletAtHigh), lbX, midY-2.5, {align:"left"});
+                doc.text(fmtF(bf.qInletAtHigh), lbX, midY-3, {align:"left"});
                 doc.setFont("helvetica","bold");
                 doc.text(`${pp.stopShort}: ${fmtP(bf.pLow)}`, lbX, midY+5, {align:"left"});
                 doc.setFont("helvetica","normal");
-                doc.text(fmtF(bf.qInletAtLow), lbX, midY+9.5, {align:"left"});
+                doc.text(fmtF(bf.qInletAtLow), lbX, midY+9, {align:"left"});
               }
 
               // Reducer (PR) symbol + inner arrow if applicable
@@ -1803,20 +2304,68 @@ function App(){
                 doc.triangle(prArR-3,midY-2, prArR,midY, prArR-3,midY+2, 'F');
               }
 
-              // Booster image
-              const imgX = schX+schW-64, imgW2=26, imgH2=22;
+              // Booster image (proportional, no longer stretched)
+              const imgX = boosterX;
               try { doc.addImage(BOOSTER_DATA_URI,'PNG', imgX, midY-imgH2/2, imgW2, imgH2); } catch(e){}
 
-              // Arrow3: from booster to output pressure label
-              const ar3L = imgX+imgW2+2, ar3R = schX+schW-22;
-              doc.setDrawColor(232,93,46); doc.setLineWidth(0.6);
-              doc.line(ar3L, midY, ar3R-4, midY);
-              doc.triangle(ar3R-4,midY-2, ar3R,midY, ar3R-4,midY+2, 'F');
+              // Cylinder rack (only for BON2 with active fill calc).
+              // CONTINUOUS arrow booster → rack, with the booster output labels
+              // (pOut + FAD) printed ABOVE the arrow.  This replaces the previous
+              // split arrow + inline labels layout which broke the visual flow.
+              if (showRackPDF) {
+                const arBR_L = imgX + imgW2 + 1;                 // arrow start (booster exit)
+                const rackX = imgX + imgW2 + minArrowGap;        // rack left edge (≈30 mm gap)
+                const arBR_R = rackX;                            // arrow head (rack entry)
+                doc.setDrawColor(232,93,46); doc.setLineWidth(0.6);
+                doc.line(arBR_L, midY, arBR_R-3, midY);
+                doc.triangle(arBR_R-3, midY-2, arBR_R, midY, arBR_R-3, midY+2, 'F');
 
-              // Right: output pressure + flow (right-aligned at far edge)
-              doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(80,80,80);
-              doc.text(fmtP(pOut_bar), schX+schW-2, midY-3, {align:"right"});
-              doc.text(fmtF(result.fadRequested), schX+schW-2, midY+5, {align:"right"});
+                // Booster discharge labels — centered ABOVE the continuous arrow.
+                // Two short stacked lines (pressure top, flow just below) so they
+                // do not extend the arrow span and stay clear of the booster image.
+                const lblCx = (arBR_L + arBR_R) / 2;
+                doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(80,80,80);
+                doc.text(fmtP(pOut_bar),                lblCx, midY-6, {align:"center"});
+                doc.text(fmtF(result.fadRequested),     lblCx, midY-2, {align:"center"});
+
+                // Cylinder rack drawing
+                drawCylinderRackPDF(doc, rackX, midY-rackH/2, rackW, rackH);
+              } else if (showDlvPDF) {
+                // Delivery tank (BM ≤48 + storage add-on enabled).  Same visual
+                // pattern as the rack: continuous booster→tank arrow with the
+                // booster discharge labels (pOut + FAD) centred above it.  Tank
+                // drawing is the buffer SVG WITHOUT the central fill ellipse.
+                const arBT_L = imgX + imgW2 + 1;
+                const tankX2 = imgX + imgW2 + minArrowGap;       // tank left edge
+                const arBT_R = tankX2;
+                doc.setDrawColor(232,93,46); doc.setLineWidth(0.6);
+                doc.line(arBT_L, midY, arBT_R-3, midY);
+                doc.triangle(arBT_R-3, midY-2, arBT_R, midY, arBT_R-3, midY+2, 'F');
+
+                const lblCx = (arBT_L + arBT_R) / 2;
+                doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(80,80,80);
+                doc.text(fmtP(pOut_bar),            lblCx, midY-6, {align:"center"});
+                doc.text(fmtF(result.fadRequested), lblCx, midY-2, {align:"center"});
+
+                // Delivery-tank drawing (matches app SVG, no fill ellipse)
+                const tankY2 = midY - dlvTankH_PDF/2;
+                drawTankPDF(doc, tankX2, tankY2, dlvTankW_PDF, dlvTankH_PDF, /*withFill*/ false);
+                // Volume caption below the tank — small blue label, mirrors the
+                // on-screen "<V> L" caption.
+                doc.setFont("helvetica","bold"); doc.setFontSize(7); doc.setTextColor(26,58,92);
+                doc.text(`${dlvTank.V_L} L`, tankX2 + dlvTankW_PDF/2, tankY2 + dlvTankH_PDF + 3.5, {align:"center"});
+              } else {
+                // Arrow3: from booster to output pressure label (legacy)
+                const ar3L = imgX+imgW2+2, ar3R = schX+schW-rightLblGap;
+                doc.setDrawColor(232,93,46); doc.setLineWidth(0.6);
+                doc.line(ar3L, midY, ar3R-4, midY);
+                doc.triangle(ar3R-4,midY-2, ar3R,midY, ar3R-4,midY+2, 'F');
+
+                // Right: output pressure + flow (right-aligned at far edge) — only legacy
+                doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(80,80,80);
+                doc.text(fmtP(pOut_bar), schX+schW-2, midY-3, {align:"right"});
+                doc.text(fmtF(result.fadRequested), schX+schW-2, midY+5, {align:"right"});
+              }
               y = schY + schH + 6;
 
               // ── 3) Output data ──
@@ -1838,10 +2387,12 @@ function App(){
               if (best.reducerUpstream != null) row(pp.redUp, fmtP(best.reducerUpstream));
               if (best.reducerDownstream != null) row(pp.redDown, fmtP(best.reducerDownstream));
 
-              // ── 3b) Scenario selezionato (esattamente come in app) ──
+              // ── 3a) Buffer scenario — printed BEFORE the cylinder rack /
+              //         delivery tank so the booster operating cycle is documented
+              //         first, then the storage add-on results that depend on it.
               if (bf && effectiveBufferOn && newBuf) {
                 // Scenario WITH buffer
-                ln(3); hrLine(); ln(5);
+                ln(2); hrLine(); ln(3);
                 sHead(tt.bufScenarioWith);
                 row(pp.bufVolume, fmtVol(newBuf.volume_L));
                 row(tt.bufSetStart, fmtP(bf.pHigh));
@@ -1857,7 +2408,7 @@ function App(){
                 row(pp.startsPerHour, `${newBuf.startsPerHour.toFixed(1)} /h  (max ${MAX_STARTS_PER_HOUR}/h)`);
               } else if (isBMBON2 && bf && !effectiveBufferOn) {
                 // Scenario WITHOUT buffer
-                ln(3); hrLine(); ln(5);
+                ln(2); hrLine(); ln(3);
                 sHead(tt.bufScenarioWithout);
                 row(tt.balancePressure, fmtP(bf.pEqGauge));
                 row(tt.bufEqAsp, `${fmtF(bf.qInletAtEq)}  @ ${fmtP(bf.pEqGauge)}`);
@@ -1870,10 +2421,96 @@ function App(){
                   doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(50,50,50);
                 }
               }
-              ln(3); hrLine(); ln(4);
+
+              // ── 3b) BON2 / BM>48: cylinder-rack filling rows ──
+              if (cylFill) {
+                ln(2); hrLine(); ln(3);
+                doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(45,90,55);
+                doc.text(pp.cylSection, margin, y);
+                ln(5);
+                doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(50,50,50);
+                row(pp.cylN, `${cylFill.N}`);
+                row(pp.cylV, `${fmt(cylFill.V_L,0)} L`);
+                row(pp.cylRestart, fmtP(cylFill.pStart_bar));
+                // Customer-consumed flow (only printed when > 0 to keep the table tidy).
+                if (cylFill.consumed_m3h > 0) {
+                  row(pp.cylConsumed, `${fmt(cylFill.consumed_m3h,1)} m³/h FAD`);
+                }
+                // Sm³ → Nm³ to match customer terminology.  ΔP replaced with "dP"
+                // because the Greek letter Δ (U+0394) is outside helvetica's WinAnsi
+                // codepage in jsPDF and renders as letter-spaced gibberish (e.g. "° P = 5  b a r").
+                row(pp.cylTotalAir, `${fmt(cylFill.totalAir_m3,1)} Nm³  @ ${fmtP(pOut_bar)}`);
+                row(pp.cylTime, fmtTime(cylFill.t_s));
+                row(pp.cylRefillAir, `${fmt(cylFill.refillAir_m3,1)} Nm³   dP=${fmt(pOut_bar - cylFill.pStart_bar,0)} bar`);
+                row(pp.cylRefillTime, fmtTime(cylFill.t_s_refill));
+              }
+
+              // ── 3c) BM ≤48 bar: delivery-tank rows (NEW schema) ──
+              //   V (selectable) · pRestart · Q consumed · t_fill · t_refill ·
+              //   t_empty · starts/h.  Empty-time and starts/h omitted when Q
+              //   is not provided.  Mirrors the on-screen card 1:1.
+              if (dlvTank) {
+                const dl = dlvL(pdfLang);
+                ln(2); hrLine(); ln(3);
+                doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(45,90,55);
+                doc.text(dl.section, margin, y);
+                ln(5);
+                doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(50,50,50);
+                row(dl.vol, `${dlvTank.V_L} L`);
+                row(dl.restart, fmtP(dlvTank.pStart_bar));
+                if (dlvTank.qSet) {
+                  row(dl.consumed, `${fmt(dlvTank.consumed_m3h,1)} m³/h FAD`);
+                }
+                row(dl.fillFromEmpty, fmtTime(dlvTank.t_s_full));
+                row(dl.refill,        fmtTime(dlvTank.t_s_refill));
+                if (dlvTank.t_s_empty != null) {
+                  row(dl.empty, fmtTime(dlvTank.t_s_empty));
+                }
+                if (dlvTank.startsPerH != null) {
+                  row(dl.starts, `${dlvTank.startsPerH.toFixed(1)} /h  (max ${DLV_MAX_STARTS}/h)`);
+                }
+                if (dlvTank.restartInvalid) {
+                  ln(1);
+                  doc.setFont("helvetica","italic"); doc.setFontSize(8); doc.setTextColor(120,80,40);
+                  doc.text(dl.invalidRestart, margin, y, {maxWidth: contentW});
+                  ln(4);
+                  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(50,50,50);
+                }
+                if (dlvTank.overDemand) {
+                  ln(1);
+                  doc.setFont("helvetica","italic"); doc.setFontSize(8); doc.setTextColor(120,80,40);
+                  doc.text(dl.overDemand, margin, y, {maxWidth: contentW});
+                  ln(4);
+                  doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(50,50,50);
+                }
+              }
+              ln(2); hrLine(); ln(3);
+
+              const footerY = 282;          // hoisted: also used by Master/Slave page-break guard
+
+              // ── Master/Slave note (only when n > 1 machines) ──
+              // SINGLE-PAGE mode: compact block (smaller fonts + tighter line height +
+              // no leading icon).  No page-break guard — global spacings above are
+              // tuned so this always fits on the same page above the footer.
+              if (best.n > 1) {
+                // Compact title (8.5pt instead of 9.5).  ⚙ removed — outside WinAnsi.
+                doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(45,90,55);
+                doc.text(pp.msTitle, margin, y);
+                ln(4);
+                // Bold note line (8pt, 3.5mm pitch).
+                doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(30,60,100);
+                const noteLines = doc.splitTextToSize(pp.msNote, contentW);
+                doc.text(noteLines, margin, y);
+                ln(noteLines.length * 3.5 + 0.5);
+                // Italic explanation (7pt, 3.0mm pitch — readable but compact).
+                doc.setFont("helvetica","italic"); doc.setFontSize(7); doc.setTextColor(70,70,70);
+                const explLines = doc.splitTextToSize(pp.msExpl, contentW);
+                doc.text(explLines, margin, y);
+                ln(explLines.length * 3 + 1);
+                doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(50,50,50);
+              }
 
               // ── Footer ──
-              const footerY = 282;
               hrLine([200,200,200]);
               doc.setFont("helvetica","bold"); doc.setFontSize(7.5); doc.setTextColor(80,80,80);
               doc.text("NARDI COMPRESSORI SRL", W/2, footerY, {align:"center"});
@@ -1910,8 +2547,18 @@ function App(){
                 {/* ===== Sinottrico macchina ===== */}
                 {(() => {
                   const hasBuf = bf && effectiveBufferOn;
-                  // Stylized vertical buffer tank SVG
-                  const tankSvg = (
+                  const showDlvSyn = dlvApplies && dlvTank != null;
+                  // ── Reusable tank SVG factory ──
+                  // Both the upstream buffer tank and the downstream delivery tank
+                  // share the exact same vector geometry — they only differ in the
+                  // central "fill-level" ellipse:
+                  //   - Buffer  : has the blue fill ellipse (it's a pressurised
+                  //               accumulator with a visible level indicator)
+                  //   - Delivery: omitted (per user request — "senza il cerchietto
+                  //               blu nel mezzo") because a delivery tank doesn't
+                  //               carry a level reading in this synoptic.
+                  // Optional `caption` is a small label below the tank (e.g. "1000 L").
+                  const makeTankSvg = (withFill, caption) => (
                     <div style={{flex:"0 0 auto",display:"flex",flexDirection:"column",alignItems:"center",gap:3}}>
                       <svg width="38" height="78" viewBox="0 0 38 78">
                         {/* Top cap */}
@@ -1922,11 +2569,18 @@ function App(){
                         <ellipse cx="19" cy="64" rx="16" ry="5" fill="#C4D8F0" stroke="#3B7AC9" strokeWidth="1.5"/>
                         {/* Gauge line */}
                         <line x1="3" y1="38" x2="35" y2="38" stroke="#3B7AC9" strokeWidth="0.8" strokeDasharray="3 2"/>
-                        {/* Fill level */}
-                        <ellipse cx="19" cy="38" rx="16" ry="4.5" fill="#A0C4E8" stroke="#3B7AC9" strokeWidth="1"/>
+                        {/* Fill level (ONLY for buffer; suppressed for delivery tank) */}
+                        {withFill && (
+                          <ellipse cx="19" cy="38" rx="16" ry="4.5" fill="#A0C4E8" stroke="#3B7AC9" strokeWidth="1"/>
+                        )}
                       </svg>
+                      {caption && (
+                        <div style={{fontSize:9,fontWeight:600,color:"#1a3a5c",whiteSpace:"nowrap"}}>{caption}</div>
+                      )}
                     </div>
                   );
+                  const tankSvg    = makeTankSvg(true,  null);
+                  const dlvTankSvg = showDlvSyn ? makeTankSvg(false, `${dlvTank.V_L} L`) : null;
                   // Double-headed arrow between tank and booster (shows pHigh above, pLow below)
                   const bufArrow = hasBuf ? (
                     <div style={{flex:"0 0 auto",display:"flex",flexDirection:"column",alignItems:"center",gap:0}}>
@@ -1961,11 +2615,85 @@ function App(){
                         <img className="syn-img" src={BOOSTER_DATA_URI} alt="Booster Nardi" />
                       </div>
                       {arrowSvg}
-                      {/* Right: output */}
-                      <div className="syn-side right">
-                        <div className="syn-p">{fmtP(pOut_bar)}</div>
-                        <div className="syn-q">{fmtF(result.fadRequested)}</div>
-                      </div>
+                      {/* Cylinder rack (BON2 always; BM only when pOut > 48 bar — see cylFill).
+                           Booster output labels (pOut + FAD) are placed INLINE between
+                           booster→rack because they describe booster output flowing into
+                           the rack — they are NOT "rack output". */}
+                      {cylFill && (
+                        <>
+                          <div className="syn-side inline-mid">
+                            <div className="syn-p">{fmtP(pOut_bar)}</div>
+                            <div className="syn-q">{fmtF(result.fadRequested)}</div>
+                          </div>
+                          {arrowSvg}
+                          <div className="syn-rack-wrap" title={t.cylRack}>
+                            <svg className="syn-rack" viewBox="0 0 88 110" width="78" height="98" preserveAspectRatio="xMidYMid meet">
+                              {/* 5 cylinders */}
+                              {[0,1,2,3,4].map(i => {
+                                const cx = 8 + i*16 + 6;
+                                return (
+                                  <g key={i}>
+                                    {/* Body */}
+                                    <rect x={cx-5} y={10} width={10} height={28} fill="#A8AEB6" stroke="#4A4D52" strokeWidth="0.6"/>
+                                    {/* Shoulder cap */}
+                                    <ellipse cx={cx} cy={10} rx={5} ry={2} fill="#2D7A46" stroke="#1A5028" strokeWidth="0.5"/>
+                                    {/* Valve neck */}
+                                    <rect x={cx-2} y={4} width={4} height={6} fill="#3A3D40" stroke="#1F2123" strokeWidth="0.4"/>
+                                    {/* Valve handle */}
+                                    <ellipse cx={cx} cy={4} rx={2.4} ry={0.9} fill="#B53028"/>
+                                  </g>
+                                );
+                              })}
+                              {/* Cage frame */}
+                              <rect x={3} y={36} width={82} height={64} fill="none" stroke="#6E6E6E" strokeWidth="1.5"/>
+                              {/* Side mesh (X pattern) */}
+                              {[0,1,2,3].map(i => {
+                                const yT = 40 + i*9;
+                                return (
+                                  <g key={"m"+i} stroke="#909090" strokeWidth="0.6">
+                                    <line x1={4} y1={yT} x2={11} y2={yT+8}/>
+                                    <line x1={11} y1={yT} x2={4} y2={yT+8}/>
+                                    <line x1={77} y1={yT} x2={84} y2={yT+8}/>
+                                    <line x1={84} y1={yT} x2={77} y2={yT+8}/>
+                                  </g>
+                                );
+                              })}
+                              {/* Steel front panel */}
+                              <rect x={4} y={72} width={80} height={26} fill="#C8CDD2" stroke="#8A8E92" strokeWidth="0.8"/>
+                              {/* Handle slots */}
+                              <ellipse cx={28} cy={85} rx={5} ry={1.5} fill="#3F4145"/>
+                              <ellipse cx={60} cy={85} rx={5} ry={1.5} fill="#3F4145"/>
+                              {/* Feet */}
+                              <rect x={4} y={100} width={9} height={6} fill="#5A5C60" stroke="#2F3134" strokeWidth="0.5"/>
+                              <rect x={75} y={100} width={9} height={6} fill="#5A5C60" stroke="#2F3134" strokeWidth="0.5"/>
+                            </svg>
+                          </div>
+                        </>
+                      )}
+                      {/* Delivery tank — only for BM ≤48 bar with the storage
+                           add-on enabled.  Mirrors the cylinder-rack pattern:
+                           inline labels (pOut + FAD) → arrow → tank.  The tank
+                           drawing reuses the buffer-tank SVG WITHOUT the central
+                           fill ellipse (per request: "senza il cerchietto blu"). */}
+                      {showDlvSyn && (
+                        <>
+                          <div className="syn-side inline-mid">
+                            <div className="syn-p">{fmtP(pOut_bar)}</div>
+                            <div className="syn-q">{fmtF(result.fadRequested)}</div>
+                          </div>
+                          {arrowSvg}
+                          {dlvTankSvg}
+                        </>
+                      )}
+                      {/* Right: output — hidden when the rack OR delivery tank is
+                           shown, because the booster-output labels are rendered
+                           INLINE between booster→storage instead. */}
+                      {!cylFill && !showDlvSyn && (
+                        <div className="syn-side right">
+                          <div className="syn-p">{fmtP(pOut_bar)}</div>
+                          <div className="syn-q">{fmtF(result.fadRequested)}</div>
+                        </div>
+                      )}
                     </div>
                   );
                 })()}
@@ -2033,11 +2761,18 @@ function App(){
                   </div>
                 )}
 
-                {/* ===== SCENARIO SENZA BUFFER (BM/BON2) ===== */}
-                {showBufferToggle && !effectiveBufferOn && bf && (
+                {/* ===== BALANCE-POINT FLOWS (BM/BON2) — always shown when applicable ===== */}
+                {/* Shown for every BM/BON2 selection that has a computed balance pressure,
+                    regardless of buffer toggle state and regardless of whether the buffer
+                    is feasible. This covers all family/flow/pressure combinations. */}
+                {isBMBON2 && bf && bf.pEqGauge != null && (
                   <>
                     <div className="note" style={{marginTop:12}}>
-                      <strong>{t.bufScenarioWithout} — {t.balancePressure}: {fmtP(bf.pEqGauge)}</strong>
+                      <strong>
+                        {effectiveBufferOn
+                          ? `${t.balancePressure}: ${fmtP(bf.pEqGauge)}`
+                          : `${t.bufScenarioWithout} — ${t.balancePressure}: ${fmtP(bf.pEqGauge)}`}
+                      </strong>
                       <br/><small style={{color:"var(--muted)"}}>{t.balanceNote}</small>
                     </div>
                     <div className="kpi-grid" style={{marginTop:10,gridTemplateColumns:"1fr 1fr"}}>
@@ -2153,17 +2888,18 @@ function App(){
                   </>
                 )}
 
-                {/* ===== BALANCE NOTE solo per non BM/BON2 o quando toggle non visibile ===== */}
-                {showBalance && !showBufferToggle && (() => {
-                  // Compute flows at balance pressure (use bf if available, else fallback).
-                  const _qInletEq = bf ? bf.qInletAtEq : result.qInletRequested;
-                  const _fadEq = bf ? bf.fadAtEq : (best.fadFn ? best.fadFn(best.pEqGauge) * (best.n || 1) : null);
+                {/* ===== BALANCE NOTE — fallback only when bf is unavailable.
+                       When bf exists, the dedicated balance-flows block above already shows
+                       this information (with both flows), so we skip rendering here to avoid
+                       duplication. ===== */}
+                {showBalance && !bf && best.pEqGauge != null && (() => {
+                  const _fadEq = best.fadFn ? best.fadFn(best.pEqGauge) * (best.n || 1) : null;
                   return (
                     <div className="note">
                       <strong>{t.balancePressure}<InfoTip text={tip.balance}/>:</strong> {fmtP(best.pEqGauge)}
-                      {(_qInletEq != null || _fadEq != null) && (
+                      {(result.qInletRequested != null || _fadEq != null) && (
                         <div style={{marginTop:6, fontSize:"0.92em"}}>
-                          {_qInletEq != null && (<div><strong>{t.bufEqAsp}:</strong> {fmtF(_qInletEq)}</div>)}
+                          {result.qInletRequested != null && (<div><strong>{t.bufEqAsp}:</strong> {fmtF(result.qInletRequested)}</div>)}
                           {_fadEq != null && (<div><strong>{t.bufEqResa}:</strong> {fmtF(_fadEq)}</div>)}
                         </div>
                       )}
@@ -2171,6 +2907,307 @@ function App(){
                     </div>
                   );
                 })()}
+
+                {/* ===== Storage add-on TOGGLE =====
+                     One switch that gates both the cylinder rack (BON2 / BM>48 bar)
+                     and the delivery tank (BM ≤48 bar) sections.  Customers don't
+                     always want a storage add-on quoted by default. */}
+                {(cylRegime || dlvRegime) && (
+                  <div style={{marginTop:16, padding:"10px 12px",
+                               background:"#F4F7F4", border:"1px solid #C7D8C7",
+                               borderRadius:6, display:"flex", alignItems:"center", gap:10}}>
+                    <label style={{display:"flex", alignItems:"center", gap:8, cursor:"pointer", margin:0}}>
+                      <input
+                        type="checkbox"
+                        checked={addonEnabled}
+                        onChange={e => setAddonEnabled(e.target.checked)}
+                        style={{width:18, height:18, cursor:"pointer"}}
+                      />
+                      <span style={{fontWeight:600, color:"#1a5028"}}>
+                        {dlvRegime ? dlvL(lang).addonToggle : t.cylTitle}
+                      </span>
+                    </label>
+                  </div>
+                )}
+
+                {/* ===== Cylinder rack: input + fill times (bottom of card) =====
+                     Shown for BON2 (any pressure) and BM > 48 bar — gated by toggle.
+                     Includes: N · V · Restart pressure (default 250 barg) · Customer flow.
+                     If customer flow ≥ booster FAD, refill time displays "-:-- h". */}
+                {cylApplies && (
+                  <div className="cyl-section" style={{marginTop:16}}>
+                    <div className="section-title">{t.cylTitle}</div>
+                    <div className="cyl-grid" style={{gridTemplateColumns:"repeat(4, minmax(0,1fr))"}}>
+                      <div className="cyl-input-block">
+                        <label className="cyl-label">
+                          {t.cylN}
+                          <InfoTip text={t.cylN}/>
+                        </label>
+                        <input
+                          type="number" min="1" step="1"
+                          className="cyl-input"
+                          value={cylN}
+                          onChange={e => setCylN(e.target.value)}
+                        />
+                      </div>
+                      <div className="cyl-input-block">
+                        <label className="cyl-label">
+                          {t.cylV} <small>(L)</small>
+                          <InfoTip text={t.cylV + " — bombola standard 50 L."}/>
+                        </label>
+                        <input
+                          type="number" min="1" step="1"
+                          className="cyl-input"
+                          value={cylV}
+                          onChange={e => setCylV(e.target.value)}
+                        />
+                      </div>
+                      <div className="cyl-input-block">
+                        <label className="cyl-label">
+                          {t.cylRestart} <small>(barg)</small>
+                          <InfoTip text={t.cylRestartHint + " Deve essere strettamente inferiore alla pressione di mandata."}/>
+                        </label>
+                        <input
+                          type="number" min="0" step="1"
+                          className="cyl-input"
+                          placeholder={cylFill ? fmt(cylFill.pRestartDefault, 0) : "250"}
+                          value={cylRestart}
+                          onChange={e => setCylRestart(e.target.value)}
+                          style={(() => {
+                            const v = parseFloat(cylRestart);
+                            const bad = cylRestart !== "" && Number.isFinite(v) && pOut_bar != null && v >= pOut_bar;
+                            return bad ? {borderColor:"#C04040", background:"#FFF5F5"} : {};
+                          })()}
+                        />
+                      </div>
+                      <div className="cyl-input-block">
+                        <label className="cyl-label">
+                          {t.cylConsumed} <small>(m³/h FAD)</small>
+                          <InfoTip text={t.cylConsumedHint}/>
+                        </label>
+                        <input
+                          type="number" min="0" step="0.1"
+                          className="cyl-input"
+                          placeholder="0"
+                          value={cylConsumed}
+                          onChange={e => setCylConsumed(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    {/* Validation: pStart >= pOut */}
+                    {(() => {
+                      const v = parseFloat(cylRestart);
+                      const bad = cylRestart !== "" && Number.isFinite(v) && pOut_bar != null && v >= pOut_bar;
+                      return bad ? (
+                        <div className="note warn" style={{marginTop:10,fontSize:12}}>
+                          ⚠ La pressione di ripartenza ({fmt(v,0)} barg) deve essere inferiore alla pressione di mandata ({fmtP(pOut_bar)}). Sto usando il valore di default ({cylFill ? fmt(cylFill.pStart_bar,0) : "—"} barg).
+                        </div>
+                      ) : null;
+                    })()}
+                    {/* Inline warning if consumption blocks the refill cycle. */}
+                    {cylFill && cylFill.consumed_m3h >= cylFill.fad_m3h && (
+                      <div className="note warn" style={{marginTop:10,fontSize:12}}>
+                        ⚠ {t.cylConsumed}: {fmt(cylFill.consumed_m3h,1)} m³/h ≥ FAD ({fmt(cylFill.fad_m3h,1)} m³/h) — refill non possibile.
+                      </div>
+                    )}
+                    <div className="cyl-grid" style={{marginTop:10,gridTemplateColumns:"1fr 1fr"}}>
+                      <div className="kpi cyl-result">
+                        <div className="lbl">
+                          {t.cylFillTime}
+                          <InfoTip text={"Tempo necessario per riempire le bombole da 0 barg fino alla pressione di mandata.\nFormula: t [h] = (N · V[L] / 1000) · pOut[bar] / FAD_netto / etaV."}/>
+                        </div>
+                        <div className="val" style={{fontSize:22,color:"#1a5028"}}>
+                          {cylFill ? fmtTime(cylFill.t_s) : "—"}
+                        </div>
+                        {cylFill && (
+                          <div style={{fontSize:11,color:"var(--muted)",marginTop:4}}>
+                            {fmt(cylFill.totalAir_m3,1)} Nm³ FAD · @ {fmtP(pOut_bar)} · ΔP={fmt(pOut_bar,0)} bar
+                            {cylFill.consumed_m3h > 0 && ` · −${fmt(cylFill.consumed_m3h,1)} m³/h consumati`}
+                          </div>
+                        )}
+                      </div>
+                      <div className="kpi cyl-result" style={{background:"#FFF8E8",border:"1px solid #E8A020"}}>
+                        <div className="lbl" style={{color:"#7A5000"}}>
+                          {t.cylRefillTime}
+                          <InfoTip text={"Tempo per ripressurizzare le bombole dalla pressione di ripartenza alla pressione di mandata.\nFormula: t [h] = (N · V[L] / 1000) · (pOut − pRipartenza) / FAD_netto / etaV."}/>
+                        </div>
+                        <div className="val" style={{fontSize:22,color:"#7A5000"}}>
+                          {cylFill ? fmtTime(cylFill.t_s_refill) : "—"}
+                        </div>
+                        {cylFill && (
+                          <div style={{fontSize:11,color:"var(--muted)",marginTop:4}}>
+                            {fmt(cylFill.refillAir_m3,1)} Nm³ FAD · ΔP={fmt(pOut_bar - cylFill.pStart_bar,0)} bar (da {fmtP(cylFill.pStart_bar)})
+                            {cylFill.consumed_m3h > 0 && ` · −${fmt(cylFill.consumed_m3h,1)} m³/h consumati`}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="cyl-note">
+                      <strong>{t.cylFillTime}:</strong> {t.cylInitial} 0 barg · {t.cylNote}
+                      <br/><strong>{t.cylRefillTime}:</strong> {t.cylRestartHint}
+                      <br/><strong>{t.cylConsumed}:</strong> {t.cylConsumedHint}
+                    </div>
+                  </div>
+                )}
+
+                {/* ===== BM ≤48 bar — DELIVERY TANK ("serbatoio di mandata") =====
+                     Mirror of the cylinder-rack UX:
+                       inputs:  Volume select · Restart pressure · Consumed flow
+                       results: Fill time (empty) · Refill time · Empty time · Starts/h
+                     Empty time and Starts/h render only when consumed flow is set. */}
+                {dlvApplies && dlvTank && (() => {
+                  const dl = dlvL(lang);
+                  const startsOK   = dlvTank.startsPerH != null && dlvTank.startsPerH <= DLV_MAX_STARTS;
+                  return (
+                    <div className="cyl-section" style={{marginTop:16}}>
+                      <div className="section-title">{dl.section}</div>
+                      <div style={{fontSize:12,color:"var(--muted)",marginTop:-4,marginBottom:10}}>
+                        {dl.subtitle}
+                      </div>
+                      {/* ── Inputs (Volume select · Restart P · Consumed flow) ── */}
+                      <div className="cyl-grid" style={{gridTemplateColumns:"repeat(3, minmax(0,1fr))"}}>
+                        <div className="cyl-input-block">
+                          <label className="cyl-label">
+                            {dl.vol} <small>(L)</small>
+                            <InfoTip text={dl.volHint}/>
+                          </label>
+                          <select
+                            className="cyl-input"
+                            value={dlvV}
+                            onChange={e => setDlvV(e.target.value)}
+                          >
+                            {DLV_TANK_SIZES.map(v => (
+                              <option key={v} value={String(v)}>{v} L</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="cyl-input-block">
+                          <label className="cyl-label">
+                            {dl.restart} <small>(barg)</small>
+                            <InfoTip text={dl.restartHint}/>
+                          </label>
+                          <input
+                            type="number" min="0" step="1"
+                            className="cyl-input"
+                            placeholder={fmt(dlvTank.pRestartDefault, 0)}
+                            value={dlvRestart}
+                            onChange={e => setDlvRestart(e.target.value)}
+                            style={dlvTank.restartInvalid ? {borderColor:"#C04040", background:"#FFF5F5"} : {}}
+                          />
+                        </div>
+                        <div className="cyl-input-block">
+                          <label className="cyl-label">
+                            {dl.consumed} <small>(m³/h FAD)</small>
+                            <InfoTip text={dl.consumedHint}/>
+                          </label>
+                          <input
+                            type="number" min="0" step="0.1"
+                            className="cyl-input"
+                            placeholder="0"
+                            value={dlvConsumed}
+                            onChange={e => setDlvConsumed(e.target.value)}
+                          />
+                        </div>
+                      </div>
+
+                      {dlvTank.restartInvalid && (
+                        <div className="note warn" style={{marginTop:10,fontSize:12}}>
+                          {dl.invalidRestart} Sto usando il valore di default ({fmt(dlvTank.pRestartDefault,0)} barg).
+                        </div>
+                      )}
+                      {dlvTank.overDemand && (
+                        <div className="note warn" style={{marginTop:10,fontSize:12}}>
+                          {dl.overDemand} (Q = {fmt(dlvTank.consumed_m3h,1)} m³/h ≥ FAD = {fmt(dlvTank.fad_m3h,1)} m³/h)
+                        </div>
+                      )}
+
+                      {/* ── KPIs (Fill / Refill / Empty / Starts/h) ── */}
+                      <div className="cyl-grid" style={{marginTop:10,gridTemplateColumns:"repeat(4, minmax(0,1fr))"}}>
+                        <div className="kpi cyl-result">
+                          <div className="lbl">
+                            {dl.fillFromEmpty}
+                            <InfoTip text={dl.fillFromEmptyHint}/>
+                          </div>
+                          <div className="val" style={{fontSize:20,color:"#1a5028"}}>
+                            {fmtTime(dlvTank.t_s_full)}
+                          </div>
+                          <div style={{fontSize:11,color:"var(--muted)",marginTop:4}}>
+                            ΔP={fmt(pOut_bar,0)} bar · V={dlvTank.V_L} L
+                          </div>
+                        </div>
+                        <div className="kpi cyl-result" style={{background:"#FFF8E8",border:"1px solid #E8A020"}}>
+                          <div className="lbl" style={{color:"#7A5000"}}>
+                            {dl.refill}
+                            <InfoTip text={dl.refillHint}/>
+                          </div>
+                          <div className="val" style={{fontSize:20,color:"#7A5000"}}>
+                            {fmtTime(dlvTank.t_s_refill)}
+                          </div>
+                          <div style={{fontSize:11,color:"var(--muted)",marginTop:4}}>
+                            ΔP={fmt(pOut_bar - dlvTank.pStart_bar,0)} bar (da {fmtP(dlvTank.pStart_bar)})
+                          </div>
+                        </div>
+                        <div className="kpi cyl-result">
+                          <div className="lbl">
+                            {dl.empty}
+                            <InfoTip text={dl.emptyHint}/>
+                          </div>
+                          <div className="val" style={{fontSize:20}}>
+                            {dlvTank.t_s_empty != null ? fmtTime(dlvTank.t_s_empty) : "-:--"}
+                          </div>
+                          <div style={{fontSize:11,color:"var(--muted)",marginTop:4}}>
+                            {dlvTank.qSet
+                              ? `Q = ${fmt(dlvTank.consumed_m3h,1)} m³/h`
+                              : `Q ${dl.notSet}`}
+                          </div>
+                        </div>
+                        <div className="kpi cyl-result"
+                             style={{background: (dlvTank.startsPerH==null) ? "#F5F5F5"
+                                       : (startsOK ? "#EFF6EF" : "#FBEAEA"),
+                                     border: (dlvTank.startsPerH==null) ? "1px solid #CCC"
+                                       : (startsOK ? "1px solid #6BB36B" : "1px solid #C04040")}}>
+                          <div className="lbl" style={{color: (dlvTank.startsPerH==null) ? "#666"
+                                                       : (startsOK ? "#1a5028" : "#8B2020")}}>
+                            {dl.starts}
+                            <InfoTip text={dl.startsHint}/>
+                          </div>
+                          <div className="val" style={{fontSize:20, color: (dlvTank.startsPerH==null) ? "#666"
+                                                       : (startsOK ? "#1a5028" : "#8B2020")}}>
+                            {dlvTank.startsPerH != null ? `${dlvTank.startsPerH.toFixed(1)} /h` : "-:--"}
+                          </div>
+                          <div style={{fontSize:11,color:"var(--muted)",marginTop:4}}>
+                            {dlvTank.startsPerH != null
+                              ? (startsOK ? dl.belowMax : dl.aboveMax)
+                              : `${dl.maxStarts}: ${DLV_MAX_STARTS}/h`}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="cyl-note">
+                        <strong>{dl.boosterFAD}:</strong> {fmt(dlvTank.fad_m3h,1)} m³/h
+                        {dlvTank.qSet && (
+                          <> · <strong>{dl.consumed}:</strong> {fmt(dlvTank.consumed_m3h,1)} m³/h</>
+                        )}
+                        <br/>{dl.note}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* ===== Master/Slave note (any family, when n > 1 machines) ===== */}
+                {best.n > 1 && (
+                  <div className="note" style={{marginTop:14,background:"#EEF4FB",border:"1px solid #B8CFEA",padding:"10px 12px",borderRadius:6}}>
+                    <div style={{fontWeight:700,color:"#1a3a5c",marginBottom:4}}>
+                      ⚙ {t.msTitle}
+                    </div>
+                    <div style={{fontSize:13,fontWeight:600,color:"#1a3a5c",marginBottom:6}}>
+                      {t.msNote}
+                    </div>
+                    <div style={{fontSize:12.5,lineHeight:1.45,color:"var(--ink-soft)"}}>
+                      {t.msExpl}
+                    </div>
+                  </div>
+                )}
 
                 {/* ===== PDF download ===== */}
                 <button className="btn-pdf" onClick={handlePDF}>
